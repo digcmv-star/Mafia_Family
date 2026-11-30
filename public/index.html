@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-phase="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Máfia em Família</title>
+<meta name="theme-color" content="#0a0f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE party game for a family, noir narrator with a wink
+   IDEA the Mafia role cards from their deck, dealt on a night street
+   PICTURE skyline band with moon by night, sun by day; your own card as the hero
+   COLOUR midnight navy ground, moon gold accent, town blue, mafia red, neutral grey; day turns it dusk amber
+   TYPE Bowlby One + Barlow
+   LAYOUT one phone column: header, card, action, players, host panel, rules */
+:root{color-scheme:dark;--bg:#0a0f1f;--bg2:#121a35;--panel:#151e3c;--line:#2b376a;--ink:#eef1fb;--mute:#aab3d0;--acc:#f3d36b;--town:#5b8cff;--maf:#ef4b63;--neu:#a3abbe;--ok:#4fd197}
+html[data-phase=day]{--bg:#25150d;--bg2:#3a2214;--panel:#3b2417;--line:#664129;--ink:#fff4e8;--mute:#e0c2a6;--acc:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);transition:background .6s}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{position:relative;height:170px;overflow:hidden;background:linear-gradient(var(--bg2),var(--bg))}
+.top svg{position:absolute;inset:0;width:100%;height:100%}
+.sky-sun{display:none}
+html[data-phase=day] .sky-sun{display:inline}
+html[data-phase=day] .sky-moon{display:none}
+.brand{position:absolute;left:max(16px,5vw);bottom:14px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand h1{margin:0;font:clamp(40px,11vw,60px)/1 "Bowlby One",Impact,sans-serif;letter-spacing:-.01em;color:var(--ink);text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.chip{background:var(--acc);color:#1a1205;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap;margin-bottom:8px}
+main{max-width:640px;margin:0 auto;padding:16px max(16px,4vw) 48px;display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2,.panel h3{margin:0 0 8px;font-size:21px;line-height:1.15}
+.panel p{margin:6px 0}
+.mute{color:var(--mute)}
+.warn{border-color:var(--acc)}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600}
+.btn:focus-visible,.pick:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a1205}
+.btn.red{background:var(--maf);border-color:var(--maf);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.pick{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left;font-weight:600}
+.pick[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--bg2))}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.card{border-radius:18px;overflow:hidden;background:#fbfbfd;color:#14182a;border:3px solid #14182a;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.card .head{padding:10px 16px;font:26px/1 "Bowlby One",Impact,sans-serif;color:#14182a;display:flex;justify-content:space-between;align-items:center}
+.card .body{padding:14px 18px 18px}
+.card h2{margin:0;font-size:28px;line-height:1.05}
+.card .team{font-weight:700;margin:4px 0 10px}
+.card p{margin:0}
+.card .uses{margin-top:10px;font-weight:600}
+.t-cidade .head{background:#9cc3ff}.t-mafia .head{background:#ffa3ae}.t-neutro .head{background:#c9ccd4}
+.back{border-radius:18px;min-height:150px;display:grid;place-items:center;text-align:center;cursor:pointer;border:3px dashed var(--line);background:repeating-linear-gradient(45deg,var(--bg2) 0 12px,var(--panel) 12px 24px);padding:20px;font-weight:700}
+.plist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.plist li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist .nm{flex:1;font-weight:600}
+.dead .nm{text-decoration:line-through;color:var(--mute)}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.tag.cidade{border-color:var(--town);color:var(--town)}.tag.mafia{border-color:var(--maf);color:var(--maf)}.tag.neutro{color:var(--neu)}
+.tag.win{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.news{border-left:4px solid var(--acc)}
+.news p{margin:6px 0}
+.notes p{background:var(--bg2);border-radius:10px;padding:8px 12px}
+.vote{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.vote .nm{flex:1;font-weight:600}
+.vote small{display:block;color:var(--mute);font-weight:400}
+.cnt{font-weight:700;min-width:2ch;text-align:right}
+.host{border:2px solid var(--acc)}
+.host h2{color:var(--acc)}
+.roles{display:grid;gap:4px;margin:10px 0}
+.rrow{display:flex;align-items:center;gap:8px}
+.rrow .nm{flex:1}
+.mini{width:40px;min-height:40px;padding:0;border-radius:10px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.on{background:var(--ok)}.off{background:var(--line)}
+details summary{cursor:pointer;font-weight:700}
+.rules p{margin:8px 0}
+.deck{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.say{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.say p{margin:4px 0}
+.banner{text-align:center;font:clamp(26px,7vw,36px)/1.1 "Bowlby One",Impact,sans-serif;color:var(--acc);margin:6px 0 10px}
+@media (prefers-reduced-motion:no-preference){.sky-moon,.sky-sun{animation:glow 6s ease-in-out infinite alternate}@keyframes glow{to{opacity:.75}}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="halo"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
+<g class="sky-moon"><circle cx="320" cy="48" r="44" fill="url(#halo)"/><circle cx="320" cy="48" r="22" fill="#f6e7a8"/><circle cx="312" cy="42" r="4" fill="#e3cf86"/><circle cx="327" cy="56" r="3" fill="#e3cf86"/></g>
+<g class="sky-sun"><circle cx="320" cy="70" r="50" fill="#ffcf73" opacity=".35"/><circle cx="320" cy="70" r="26" fill="#ffb547"/></g>
+<g id="stars" fill="#fff" opacity=".7"></g>
+<g id="city2" style="fill:var(--line)"></g>
+<g id="city1" style="fill:var(--bg)"></g>
+<g style="fill:var(--bg)"><path d="M352 170v-62c0-8 5-12 10-14l-4-6h-12l2-6h40l2 6h-12l-4 6c5 2 10 6 10 14v62z"/></g>
+</svg>
+<div class="brand"><h1>MÁFIA</h1><span class="chip" id="chip">Saguão</span></div>
+</header>
+<main id="app"><div class="panel"><p>Carregando…</p></div></main>
+<main style="padding-top:0">
+<details class="panel rules"><summary>Como jogar</summary>
+<p><b>1.</b> Quem cria a sala é o <b>anfitrião</b>. Toque em "Compartilhar link" e mande no grupo da família. Cada um abre no celular, digita o nome e pronto: sem cadastro.</p>
+<p><b>2.</b> O anfitrião escolhe o tempo de discussão e as cartas (ou deixa no automático) e começa. Ele pode jogar também ou só narrar.</p>
+<p><b>3.</b> <b>Noite:</b> todos tocam em algo (quem não tem habilidade toca em Dormir), assim ninguém percebe quem tem poder. Quando todos confirmam, amanhece sozinho.</p>
+<p><b>4.</b> <b>Dia:</b> leiam o que aconteceu e discutam (chamada de vídeo ou grupo). Quando o tempo acaba, o botão de votar aparece. O mais votado é linchado; empate não lincha. O voto do Prefeito revelado vale 3.</p>
+<p><b>5.</b> A Cidade vence eliminando a Máfia e o Serial Killer. A Máfia vence quando tiver metade ou mais dos vivos. O Bobo vence se for linchado; o Sobrevivente, se chegar vivo ao fim.</p>
+<p class="mute">Se alguém fechar o app sem querer, é só abrir o link de novo: volta para o mesmo lugar.</p>
+</details>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* skyline */
+{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;let x=-10,h1='',h2='',st='';
+while(x<410){const w=18+rnd()*30,h=40+rnd()*70;h2+=`<rect x="${x.toFixed(1)}" y="${(170-h-25).toFixed(1)}" width="${w.toFixed(1)}" height="${(h+25).toFixed(1)}"/>`;x+=w+2}
+x=-6;while(x<350){const w=22+rnd()*34,h=28+rnd()*55;h1+=`<rect x="${x.toFixed(1)}" y="${(170-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;x+=w+4}
+for(let i=0;i<26;i++)st+=`<circle cx="${(rnd()*400).toFixed(0)}" cy="${(rnd()*80).toFixed(0)}" r="${(rnd()*1.3+.3).toFixed(1)}"/>`;
+$('#city2').innerHTML=h2;$('#city1').innerHTML=h1;$('#stars').innerHTML=st}
+
+const ROLES={
+ bodyguard:{n:'Guarda-costas',t:'cidade',d:'Toda noite escolha alguém para escoltar. Se tentarem matar essa pessoa, você mata o assassino, mas morre no lugar dela. Pode usar o colete à prova de balas em você mesmo.'},
+ doctor:{n:'Médico',t:'cidade',d:'Toda noite escolha alguém para salvar. Se tentarem matar essa pessoa, ela sobrevive e fica sabendo que um médico a curou. Pode se curar algumas vezes.'},
+ investigator:{n:'Detetive',t:'cidade',d:'Toda noite investigue alguém e descubra se é uma BOA ou MÁ pessoa. Cuidado: o Chefão da Máfia parece bom e o Bobo da Corte parece mau.'},
+ mayor:{n:'Prefeito',t:'cidade',d:'Durante o dia pode se revelar. Todos saberão que você é o Prefeito e seu voto passa a valer 3. Depois disso o Médico não pode mais te curar, mas o Guarda-costas ainda pode te escoltar.'},
+ veteran:{n:'Veterano',t:'cidade',d:'Veterano de guerra maluco. Toda noite decide se entra em ALERTA. Em alerta, TODOS que te visitarem morrem (até quem tem imunidade) e você não pode ser morto.'},
+ vigilante:{n:'Vigilante',t:'cidade',d:'O justiceiro da cidade: à noite pode atirar em quem acha suspeito. Se matar alguém da Cidade, morre de culpa na noite seguinte. Só atire se tiver certeza!'},
+ citizen:{n:'Cidadão',t:'cidade',d:'Você é dos bonzinhos. Não tem habilidade à noite: converse, desconfie e vote para mandar a Máfia para a forca. Tente se manter vivo!'},
+ godfather:{n:'Chefão da Máfia',t:'mafia',d:'Imune à noite. Escolhe quem a Máfia mata; se houver Mafioso, ele faz o trabalho sujo. Para o Detetive você parece uma BOA pessoa.'},
+ mafioso:{n:'Mafioso',t:'mafia',d:'Sugere ao Chefão quem matar; o Chefão decide e você executa. Se o Chefão morrer, você vira o Chefão.'},
+ escort:{n:'Acompanhante',t:'mafia',d:'Toda noite distrai alguém e bloqueia a habilidade dessa pessoa. Cuidado: quem distrai o Serial Killer morre. Sem Chefão nem Mafioso, vira Mafioso.'},
+ blackmailer:{n:'Chantageador',t:'mafia',d:'Toda noite escolhe alguém para chantagear: no dia seguinte essa pessoa não pode falar, só votar. Se for acusada, só pode dizer "Eu fui chantageado".'},
+ framer:{n:'Conspirador',t:'mafia',d:'Toda noite difama alguém: se essa pessoa for investigada naquela noite, vai parecer da Máfia. Sem Chefão nem Mafioso, vira Mafioso.'},
+ janitor:{n:'Zelador',t:'mafia',d:'Escolhe alguém para "limpar". Se essa pessoa morrer na mesma noite, só você saberá a carta dela. Escolha a mesma vítima da Máfia!'},
+ amnesiac:{n:'Louco',t:'neutro',d:'Você não lembra quem era. À noite pode escolher um morto para se lembrar: vira a carta dele e passa a ter o mesmo objetivo. Se o jogo acabar sem você lembrar, você perde.'},
+ jester:{n:'Bobo da Corte',t:'neutro',d:'Lunático que quer ser linchado! Se a cidade te linchar, você vence e na noite seguinte escolhe alguém que votou em você para morrer. Morrer à noite = derrota.'},
+ serialkiller:{n:'Serial Killer',t:'neutro',d:'Psicopata: mate alguém toda noite. É imune à noite e mata quem tentar te distrair. Vence se sobrar só você e mais uma pessoa.'},
+ survivor:{n:'Sobrevivente',t:'neutro',d:'Seu objetivo é só sobreviver até o fim do jogo. Tem coletes à prova de bala para ficar imune nas noites em que usar.'}
+};
+const ORDER=['doctor','investigator','bodyguard','vigilante','mayor','veteran','citizen','godfather','mafioso','escort','framer','blackmailer','janitor','jester','survivor','serialkiller','amnesiac'];
+const USE_LABEL={vests:'Coletes',selfheal:'Autocuras',alerts:'Alertas',bullets:'Balas',cleans:'Limpezas'};
+const TEAM=r=>ROLES[r]?ROLES[r].t:'neutro';
+const RN=r=>ROLES[r]?ROLES[r].n:'?';
+const TEAMN={cidade:'Cidade',mafia:'Máfia',neutro:'Neutro'};
+const COLORS=['#e8475f','#4f86ff','#2fb67c','#c86bff','#ff8a3d','#13a6b8','#d9a400','#ff5fa2','#6a7bff','#7fae2e'];
+const avc=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const av=(id,name)=>`<span class="av" style="background:${avc(id)}">${esc((name||'?').trim().charAt(0).toUpperCase())}</span>`;
+
+let myId=lsGet('mafia.pid');
+if(!myId||!/^[a-z0-9]{6,24}$/.test(myId)){myId=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join('');lsSet('mafia.pid',myId)}
+let room=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+let S=null,SEC=null,HI=null,off=0,status='',es=null,gone=false;
+const ui={sel:undefined,cardOpen:false,name:lsGet('mafia.name')||'',vote:null,confirmReset:false,sent:null,copied:false};
+const now=()=>Date.now()+off;
+
+async function post(t,extra){
+ try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,pid:myId,room,...extra})});const j=await r.json();
+  if(j.err==='nosala'){gone=true;render()}else if(j.err==='cartas'){status='Confira as cartas: o total precisa bater com o número de jogadores.';render()}
+  return j}
+ catch(e){status='Sem conexão com o servidor. Tente de novo.';render();return {err:'rede'}}
+}
+function connect(){
+ if(es)es.close();
+ es=new EventSource('/events?room='+encodeURIComponent(room)+'&pid='+myId);
+ es.onmessage=e=>{const v=JSON.parse(e.data);
+  if(v.err==='nosala'){gone=true;es.close();render();return}
+  off=v.serverNow-Date.now();
+  const prevKey=S&&(S.phase+S.round);
+  S=v.pub;SEC=v.sec;HI=v.host;status='';
+  if(prevKey!==S.phase+S.round){ui.sel=undefined;ui.sent=null;ui.vote=null;ui.cardOpen=false}
+  render()};
+ es.onerror=()=>{status='Reconectando…';render()};
+}
+
+const pname=id=>{const p=S&&S.players.find(x=>x.id===id);return p?p.name:'Alguém'};
+function actionOptions(){
+ const role=SEC.role,u=SEC.uses||{},alive=S.players.filter(p=>p.alive),others=alive.filter(p=>p.id!==myId);
+ const maf=(SEC.team||[]).map(t=>t.id),non=others.filter(p=>!maf.includes(p.id));
+ const P=(q,list,hint)=>({kind:'pick',q,list,hint});
+ switch(role){
+  case 'bodyguard':return P('Quem você vai escoltar?',u.vests>0?alive:others,`Coletes para você: ${u.vests||0}`);
+  case 'doctor':return P('Quem você vai salvar?',u.selfheal>0?alive:others,`Autocuras restantes: ${u.selfheal||0}`);
+  case 'investigator':return P('Quem você vai investigar?',others);
+  case 'vigilante':return u.bullets>0?P('Vai atirar em alguém?',others,`Balas: ${u.bullets}`):{kind:'none',q:'Suas balas acabaram.'};
+  case 'godfather':return P('Quem a Máfia vai matar?',non,'Sua escolha manda. O Mafioso executa.');
+  case 'mafioso':return P('Quem você sugere matar?',non,'O Chefão decide; se ele não escolher, vale a sua.');
+  case 'escort':return P('Quem você vai distrair?',others);
+  case 'blackmailer':return P('Quem você vai chantagear?',others);
+  case 'serialkiller':return P('Quem você vai matar?',others);
+  case 'framer':return P('Quem você vai difamar?',non);
+  case 'janitor':return u.cleans>0?P('Quem você vai limpar?',non,`Limpezas restantes: ${u.cleans}`):{kind:'none',q:'Suas limpezas acabaram.'};
+  case 'amnesiac':{const d=S.players.filter(p=>!p.alive);return d.length?P('De quem você quer se lembrar?',d):{kind:'none',q:'Ainda não há mortos para lembrar.'}}
+  case 'veteran':return u.alerts>0?{kind:'yesno',q:'Entrar em ALERTA esta noite?',hint:`Alertas restantes: ${u.alerts}`}:{kind:'none',q:'Seus alertas acabaram.'};
+  case 'survivor':return u.vests>0?{kind:'yesno',q:'Vestir um colete esta noite?',hint:`Coletes restantes: ${u.vests}`}:{kind:'none',q:'Seus coletes acabaram.'};
+  default:return {kind:'none',q:'Você não tem ação esta noite.'};
+ }
+}
+function pickGrid(list){
+ return `<div class="picks">${list.map(p=>`<button class="pick" data-act="sel" data-id="${esc(p.id)}" aria-pressed="${ui.sel===p.id}">${av(p.id,p.name)}<span>${esc(p.name)}${p.id===myId?' (você)':''}</span></button>`).join('')}<button class="pick" data-act="sel" data-id="" aria-pressed="${ui.sel===''}">Ninguém</button></div>`;
+}
+function nightPanel(me){
+ const isJ=S.jester&&S.jester.jid===myId;
+ if(!me.alive&&!isJ)return `<div class="panel"><h3>Você está morto(a)</h3><p class="mute">Assista em silêncio… e não entregue ninguém! (${S.done.length}/${S.need} prontos)</p></div>`;
+ if(S.done.includes(myId))return `<div class="panel"><h3>Ação registrada</h3><p class="mute">Agora feche os olhos… aguardando os outros (${S.done.length}/${S.need}).</p></div>`;
+ if(ui.sent)return `<div class="panel"><h3>Enviando…</h3></div>`;
+ if(isJ){const list=S.jester.voters.map(id=>S.players.find(p=>p.id===id)).filter(p=>p&&p.alive);
+  return `<div class="panel"><h3>Vingança do Bobo</h3><p>Escolha alguém que votou em você para assombrar esta noite.</p>${pickGrid(list)}<button class="btn main" data-act="send" ${ui.sel===undefined?'disabled':''}>Confirmar</button></div>`}
+ const o=actionOptions();
+ let h=`<div class="panel"><h3>${esc(o.q)}</h3>${o.hint?`<p class="mute">${esc(o.hint)}</p>`:''}`;
+ if(o.kind==='pick')h+=pickGrid(o.list)+`<button class="btn main" data-act="send" ${ui.sel===undefined?'disabled':''}>Confirmar</button>`;
+ else if(o.kind==='yesno')h+=`<div class="row" style="margin-top:12px"><button class="btn main" data-act="send" data-c="1">Sim</button><button class="btn" data-act="send" data-c="0">Não</button></div>`;
+ else h+=`<p class="mute">Toque em dormir para ninguém perceber que você não tem poder.</p><button class="btn main" data-act="send">Dormir</button>`;
+ return h+`</div>`;
+}
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function chatPanel(){
+ if(!S.chat||!S.chat.length)return '';
+ return `<div class="panel"><h3>Na roda de conversa</h3>${S.chat.map(c=>`<div class="say">${av(c.id,c.name)}<p><b>${esc(c.name)}:</b> ${esc(c.x)}</p></div>`).join('')}</div>`;
+}
+function dayPanel(me){
+ const mayorBtn=me.alive&&SEC&&SEC.role==='mayor'&&!me.mayor?`<p style="margin-top:12px"><button class="btn red" data-act="reveal">Revelar que sou o Prefeito</button></p>`:'';
+ if(now()<(S.voteAt||0))return `<div class="panel"><h3>Hora da discussão</h3><div class="banner" id="timer">${fmt(S.voteAt-now())}</div><p class="mute" style="text-align:center">Conversem, acusem e se defendam. O botão de votar aparece quando o tempo acabar.</p>${S.players.some(p=>p.bm)?`<p style="text-align:center">Não pode falar: ${esc(S.players.filter(p=>p.bm).map(p=>p.name).join(', '))}</p>`:''}${mayorBtn}</div>`;
+ const alive=S.players.filter(p=>p.alive),tally={},by={};let skip=0;
+ Object.entries(S.votes||{}).forEach(([v,t])=>{const p=S.players.find(x=>x.id===v);const w=p&&p.mayor?3:1;if(t==='skip'){skip+=w;(by.skip=by.skip||[]).push(pname(v))}else{tally[t]=(tally[t]||0)+w;(by[t]=by[t]||[]).push(pname(v))}});
+ const mine=(S.votes||{})[myId]||ui.vote,can=me.alive;
+ const vb=id=>can?`<button class="btn ${mine===id?'main':''}" data-act="vote" data-id="${esc(id)}">${mine===id?'Seu voto':'Votar'}</button>`:'';
+ let h=`<div class="panel"><h3>Votação aberta!</h3><p class="mute">O mais votado é linchado. Empate não lincha. ${Object.keys(S.votes||{}).length}/${alive.length} votaram.</p>`;
+ h+=alive.map(p=>`<div class="vote">${av(p.id,p.name)}<div class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.mayor?' <span class="tag cidade">Prefeito</span>':''}${p.bm?' <span class="tag mafia">Chantageado</span>':''}${by[p.id]?`<small>${esc(by[p.id].join(', '))}</small>`:''}</div><span class="cnt">${tally[p.id]||''}</span>${vb(p.id)}</div>`).join('');
+ h+=`<div class="vote"><div class="nm">Ninguém (pular)${by.skip?`<small>${esc(by.skip.join(', '))}</small>`:''}</div><span class="cnt">${skip||''}</span>${vb('skip')}</div>`;
+ h+=mayorBtn;if(!can)h+=`<p class="mute">Mortos não votam.</p>`;
+ return h+`</div>`;
+}
+function cardHTML(){
+ if(!SEC)return '';
+ if(!ui.cardOpen)return `<div class="back" data-act="card" role="button" tabindex="0">Toque para ver sua carta<br><span class="mute" style="font-weight:400">Ninguém pode espiar!</span></div>`;
+ const r=ROLES[SEC.role]||{},u=SEC.uses||{},us=Object.keys(u).map(k=>`${USE_LABEL[k]||k}: ${u[k]}`).join(' · ');
+ let h=`<div class="card t-${r.t}" data-act="card" role="button" tabindex="0"><div class="head"><span>MÁFIA</span><span style="font:600 14px Barlow,sans-serif">tocar para esconder</span></div><div class="body"><h2>${esc(r.n)}</h2><div class="team">${TEAMN[r.t]}</div><p>${esc(r.d)}</p>${us?`<div class="uses">${esc(us)}</div>`:''}</div></div>`;
+ if(SEC.team)h+=`<div class="panel"><h3>Sua família (Máfia)</h3><ul class="plist">${SEC.team.map(t=>`<li class="${t.alive?'':'dead'}">${av(t.id,t.name)}<span class="nm">${esc(t.name)}${t.id===myId?' (você)':''}</span><span class="tag mafia">${esc(t.role)}</span>${t.pick?`<span class="tag">alvo: ${esc(t.pick)}</span>`:''}</li>`).join('')}</ul></div>`;
+ return h;
+}
+function playersPanel(){
+ return `<div class="panel"><h3>Jogadores</h3><ul class="plist">${S.players.map(p=>`<li class="${p.alive?'':'dead'}">${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.bot?' <span class="tag">bot</span>':''}</span>${p.mayor?'<span class="tag cidade">Prefeito</span>':''}${p.role?`<span class="tag ${esc(p.team)}">${esc(p.role)}${p.orig?' (era '+esc(p.orig)+')':''}</span>`:''}${p.cleaned?'<span class="tag">carta limpa</span>':''}${p.win?'<span class="tag win">venceu</span>':''}${!p.alive&&S.phase!=='end'?'<span class="tag">morto</span>':''}</li>`).join('')}</ul>${S.deck?`<p class="mute" style="margin-top:10px">Cartas nesta partida:</p><div class="deck">${ORDER.filter(r=>S.deck[r]).map(r=>`<span class="tag ${TEAM(r)}">${esc(RN(r))}${S.deck[r]>1?' ×'+S.deck[r]:''}</span>`).join('')}</div>`:''}</div>`;
+}
+const link=()=>location.origin+location.pathname+'?sala='+room;
+function homeView(){
+ return `<form class="panel" id="createf"><h2>Criar uma sala</h2><p class="mute">Você vira o anfitrião e manda o link para a família.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Criar sala</button></div></form>
+ <form class="panel" id="codef"><h3>Já tem um código?</h3><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" placeholder="Ex.: KPRM" style="text-transform:uppercase"><button class="btn" type="submit">Entrar</button></div></form>`;
+}
+function lobbyView(){
+ const inLobby=S.lobby.some(p=>p.id===myId);
+ let h=`<div class="panel"><h2>Sala ${esc(room)}</h2><p class="mute">Mande este link no grupo da família. É só clicar e entrar, sem cadastro.</p><p style="overflow-wrap:anywhere;font-weight:600">${esc(link())}</p><div class="row"><button class="btn main" data-act="share">${ui.copied?'Link copiado!':'Compartilhar link'}</button></div></div>`;
+ if(!inLobby)h+=`<form class="panel" id="joinf"><h2>Entre na mesa</h2><p class="mute">Digite o nome que a família vai ver.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Entrar</button></div></form>`;
+ else h+=`<div class="panel"><h3>Você está na mesa!</h3><p class="mute">Aguardando o anfitrião começar a partida…</p><button class="btn" data-act="leave">Trocar nome / sair</button></div>`;
+ h+=`<div class="panel"><h3>Na mesa (${S.lobby.length})</h3>${S.lobby.length?`<ul class="plist">${S.lobby.map(p=>`<li>${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.id===S.hostId?' · anfitrião':''}${p.bot?' <span class="tag">bot</span>':''}</span><span class="dot ${p.on?'on':'off'}" title="${p.on?'online':'offline'}"></span></li>`).join('')}</ul>`:'<p class="mute">Ninguém ainda.</p>'}</div>`;
+ return h;
+}
+function gameView(){
+ const me=S.players.find(p=>p.id===myId);
+ let h='';
+ if(S.phase==='end')h+=`<div class="panel news"><div class="banner">${esc(S.winner||'Fim de jogo')}</div>${me?`<p style="text-align:center">${me.win?'Você venceu!':'Não foi dessa vez.'}</p>`:''}</div>`;
+ else if(S.announce&&S.announce.length)h+=`<div class="panel news"><h3>${S.phase==='day'?'Amanheceu':'Enquanto isso, na cidade'}</h3>${S.announce.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+ if(!me){h+=`<div class="panel"><p>Tem uma partida rolando sem você. Aguarde a próxima rodada.</p></div>`;return h+playersPanel()}
+ if(S.phase!=='end'){
+  const ns=SEC?(SEC.notes||[]).filter(n=>n.r===S.round):[];
+  if(ns.length)h+=`<div class="panel notes"><h3>Só para você</h3>${ns.map(n=>`<p>${esc(n.x)}</p>`).join('')}</div>`;
+  h+=cardHTML();
+  if(S.phase==='night'&&SEC)h+=nightPanel(me);
+  if(S.phase==='day')h+=chatPanel()+dayPanel(me);
+ }
+ h+=playersPanel();
+ if(S.log&&S.log.length)h+=`<details class="panel"><summary>Histórico da partida</summary>${S.log.map(x=>`<p class="mute">${esc(x)}</p>`).join('')}</details>`;
+ return h;
+}
+function hostPanel(){
+ if(!HI)return '';
+ let h=`<div class="panel host"><h2>Painel do anfitrião</h2>`;
+ if(S.phase==='lobby'){
+  const n=HI.n,sum=ORDER.reduce((a,r)=>a+(HI.counts[r]||0),0),maf=ORDER.filter(r=>TEAM(r)==='mafia').reduce((a,r)=>a+(HI.counts[r]||0),0);
+  const ok=n>=4&&sum===n&&maf>=1&&maf<n/2;
+  h+=`<label class="row" style="margin-bottom:8px"><input type="checkbox" id="narr" data-act="narr" ${HI.narrator?'':'checked'} style="width:22px;height:22px"> Eu também jogo${HI.narrator||HI.hostJoined?'':' (entre na mesa com seu nome acima)'}</label>`;
+  h+=`<p style="margin:4px 0 6px"><b>Tempo de discussão antes de votar</b></p><div class="row" style="margin-bottom:12px">${[[0,'Sem tempo'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min']].map(([v,l])=>`<button class="btn ${HI.discuss===v?'main':''}" data-act="disc" data-v="${v}">${l}</button>`).join('')}</div>`;
+  h+=`<p class="mute">Jogadores: ${n}. Remova quem não vai jogar:</p><ul class="plist">${HI.lobby.map(p=>`<li>${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.bot?' <span class="tag">bot</span>':''}</span><span class="dot ${p.on?'on':'off'}"></span><button class="btn mini" data-act="kick" data-id="${esc(p.id)}" aria-label="Remover">✕</button></li>`).join('')||'<li class="mute">Aguardando a família entrar…</li>'}</ul>`;
+  h+=`<h3 style="margin-top:16px">Modo simulação</h3><p class="mute">Complete a mesa com bots para testar sozinho(a) ou em dupla. Eles agem à noite, comentam e votam.</p><div class="row"><button class="btn" data-act="addbot">+1 bot</button>${[6,8,10].map(k=>`<button class="btn" data-act="fillbots" data-n="${k}">Completar até ${k}</button>`).join('')}</div>`;
+  h+=`<h3 style="margin-top:16px">Cartas: ${sum} de ${n}</h3><div class="row" style="margin-bottom:6px"><button class="btn ${HI.autoDeck!==false?'main':''}" data-act="auto">Automático (equilibrado)</button><button class="btn ${HI.autoDeck===false?'main':''}" data-act="manual">Escolher eu mesmo</button></div><p class="mute">${HI.autoDeck!==false?'As cartas se ajustam sozinhas conforme a família entra. Mexer em + ou − passa para o modo manual.':'Monte o baralho com + e −.'}</p>`;
+  h+=`<div class="roles">${ORDER.map(r=>`<div class="rrow"><span class="dot" style="background:var(--${TEAM(r)==='cidade'?'town':TEAM(r)==='mafia'?'maf':'neu'})"></span><span class="nm">${RN(r)}</span><button class="btn mini" data-act="cnt" data-r="${r}" data-d="-1" aria-label="Menos">−</button><span class="cnt">${HI.counts[r]||0}</span><button class="btn mini" data-act="cnt" data-r="${r}" data-d="1" aria-label="Mais">+</button></div>`).join('')}</div>`;
+  h+=`<div class="row"><button class="btn main" data-act="start" ${ok?'':'disabled'}>Começar partida</button></div>`;
+  if(!ok)h+=`<p class="mute">${n<4?'Precisa de pelo menos 4 jogadores.':sum!==n?'O número de cartas precisa ser igual ao de jogadores.':'A Máfia precisa ter pelo menos 1 e menos da metade.'}</p>`;
+ }else if(S.phase==='night'){
+  h+=`<p>Prontos: <b>${HI.ready}/${HI.need}</b>. Amanhece sozinho quando todos confirmarem.</p>${HI.missing.length?`<p class="mute">Faltam: ${esc(HI.missing.join(', '))}</p>`:''}<button class="btn" data-act="dawn">Amanhecer agora</button>`;
+ }else if(S.phase==='day'){
+  if(now()<(S.voteAt||0))h+=`<p>Discussão em andamento. A votação abre sozinha quando o tempo acabar.</p><div class="row"><button class="btn" data-act="more">+1 minuto</button><button class="btn main" data-act="open">Abrir votação agora</button></div>`;
+  else h+=`<p>Votos: <b>${HI.voted}/${HI.aliveN}</b>. Quando todos tiverem votado:</p><button class="btn main" data-act="endday">Encerrar votação</button>`;
+ }else h+=`<button class="btn main" data-act="again">Nova partida com a mesma turma</button>`;
+ if(S.phase!=='lobby'&&S.phase!=='end')h+=`<p style="margin-top:14px"><button class="btn ${ui.confirmReset?'red':''}" data-act="again2">${ui.confirmReset?'Tocar de novo para encerrar a partida':'Encerrar partida e voltar ao saguão'}</button></p>`;
+ return h+`</div>`;
+}
+function render(){
+ const ae=document.activeElement,fid=ae&&ae.id,fv=ae&&ae.value,fs=ae&&ae.selectionStart;
+ const ph=S?S.phase:'lobby';
+ document.documentElement.dataset.phase=ph==='day'?'day':'night';
+ $('#chip').textContent=!room?'Início':ph==='night'?`Noite ${S.round}`:ph==='day'?`Dia ${S.round}`:ph==='end'?'Fim de jogo':`Sala ${room}`;
+ let h='';
+ if(status)h+=`<div class="panel warn"><p>${esc(status)}</p></div>`;
+ if(gone)h+=`<div class="panel warn"><h3>Essa sala não existe mais</h3><p>O servidor pode ter reiniciado. Crie uma sala nova e mande o link de novo.</p><a class="btn main" href="${esc(location.pathname)}" style="display:inline-flex;align-items:center;text-decoration:none">Criar sala nova</a></div>`;
+ else if(!room)h+=homeView();
+ else if(!S)h+=`<div class="panel"><p>Entrando na sala ${esc(room)}…</p><p class="mute">Na primeira vez do dia o servidor pode levar até 1 minuto para acordar.</p></div>`;
+ else h+=(S.phase==='lobby'?lobbyView():gameView())+hostPanel();
+ $('#app').innerHTML=h;
+ if(fid){const el=document.getElementById(fid);if(el&&el.tagName==='INPUT'&&el.type==='text'){el.value=fv;el.focus();try{el.setSelectionRange(fs,fs)}catch(e){}}}
+}
+
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const id=e.target.id;
+ if(id==='createf'||id==='joinf'){const v=($('#nm').value||'').trim().slice(0,18);if(!v)return;ui.name=v;lsSet('mafia.name',v);
+  if(id==='createf'){const j=await post('create',{name:v});if(j.room){room=j.room;history.replaceState(null,'','?sala='+room);connect();render()}}
+  else post('join',{name:v})}
+ if(id==='codef'){const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return;room=c;history.replaceState(null,'','?sala='+room);connect();render()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='card'){e.preventDefault();e.target.click()}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a!=='again2')ui.confirmReset=false;
+ if(a==='card')ui.cardOpen=!ui.cardOpen;
+ else if(a==='sel')ui.sel=b.dataset.id;
+ else if(a==='share'){const u=link();
+  if(navigator.share){try{await navigator.share({title:'Máfia em Família',text:'Bora jogar Máfia! Entra na sala:',url:u})}catch(err){}}
+  else{try{await navigator.clipboard.writeText(u);ui.copied=true;setTimeout(()=>{ui.copied=false;render()},2500)}catch(err){status='Copie o link acima e mande no grupo.'}}}
+ else if(a==='leave')post('leave');
+ else if(a==='send'){const c=b.dataset.c;ui.sent=true;post('act',{target:c!==undefined?null:(ui.sel||null),c:c==='1'?1:0}).then(j=>{if(!j.ok){ui.sent=null;render()}})}
+ else if(a==='vote'){ui.vote=b.dataset.id;post('vote',{target:b.dataset.id})}
+ else if(a==='reveal')post('reveal');
+ else if(a==='narr')post('narr',{on:b.checked});
+ else if(a==='kick')post('kick',{id:b.dataset.id});
+ else if(a==='cnt')post('cnt',{r:b.dataset.r,d:Number(b.dataset.d)});
+ else if(a==='disc')post('disc',{v:Number(b.dataset.v)});
+ else if(a==='fillbots')post('fillbots',{n:Number(b.dataset.n)});
+ else if(a==='again2'){if(!ui.confirmReset){ui.confirmReset=true;render();return}ui.confirmReset=false;post('again')}
+ else if(['addbot','auto','manual','start','dawn','endday','more','open','again'].includes(a))post(a);
+ render();
+});
+
+let wasOpen=true;
+setInterval(()=>{if(!S||S.phase!=='day')return;const left=(S.voteAt||0)-now(),t=document.getElementById('timer');
+ if(left>0){wasOpen=false;if(t)t.textContent=fmt(left)}else if(!wasOpen){wasOpen=true;render()}},500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&room&&!gone&&(!es||es.readyState===2))connect()});
+if(room)connect();
+render();
+}
+</script>
+</body>
+</html>
