@@ -92,11 +92,17 @@ details summary{cursor:pointer;font:700 17px Cinzel,Georgia,serif}
 .banner{text-align:center;font:700 clamp(26px,7vw,38px)/1.1 Cinzel,Georgia,serif;color:var(--acc);margin:6px 0 10px}
 .chat{max-height:320px;overflow-y:auto}.say.mine p{color:var(--acc)}
 .say{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.say p{margin:4px 0}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;place-items:center;padding:20px;cursor:zoom-out}
+.zoom.show{display:grid}
+.zoom img{max-width:min(92vw,460px);max-height:84vh;width:auto;height:auto;border:5px solid var(--frame);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.8);background:#fff}
+.zoom p{position:absolute;bottom:18px;left:0;right:0;text-align:center;margin:0;color:var(--mute)}
+[data-zoom]{cursor:zoom-in}
 .start{display:flex;justify-content:center;margin-top:14px}
 </style>
 </head>
 <body>
 <header class="top"><h1>MÁFIA</h1><div class="sub">EM FAMÍLIA</div><span class="chip" id="chip">Início</span></header>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carta ampliada"><img id="zoomimg" alt=""><p>Toque para fechar</p></div>
 <main id="app"><div class="panel"><p>Carregando…</p></div></main>
 <main style="padding-top:0">
 <details class="panel rules"><summary>Como jogar</summary>
@@ -238,15 +244,15 @@ function cardHTML(){
  if(!ui.cardOpen)return `<div class="back" data-act="card" role="button" tabindex="0"><div><b>MÁFIA</b>Toque para ver sua carta<br><span class="mute" style="font-weight:400">Ninguém pode espiar!</span></div></div>`;
  const r=ROLES[SEC.role]||{},u=SEC.uses||{},us=Object.keys(u).map(k=>`${USE_LABEL[k]||k}: ${u[k]}`).join(' · ');
  let h=`<div class="mycard" data-act="card" role="button" tabindex="0" aria-label="${esc(r.n)}. Toque para esconder"><div class="ctile"><img src="${cimg(SEC.role)}" alt="Carta ${esc(r.n)}"></div>${us?`<div class="uses">${esc(us)}</div>`:''}<p class="cap">${esc(r.n)} · ${TEAMN[r.t]} · tocar para esconder</p></div>`;
- if(SEC.team)h+=`<div class="panel"><h3>Sua família (Máfia)</h3><div class="people">${SEC.team.map(t=>`<div class="person ${t.alive?'':'dead'}"><div class="ph"><img src="${cimg(t.rk)}" alt=""></div>${esc(t.name)}${t.id===myId?' (você)':''}${t.pick?`<small>alvo: ${esc(t.pick)}</small>`:''}</div>`).join('')}</div></div>`;
+ if(SEC.team)h+=`<div class="panel"><h3>Sua família (Máfia)</h3><div class="people">${SEC.team.map(t=>`<div class="person ${t.alive?'':'dead'}"><div class="ph"><img src="${cimg(t.rk)}" alt="${esc(t.role)}" data-zoom="${t.rk}"></div>${esc(t.name)}${t.id===myId?' (você)':''}${t.pick?`<small>alvo: ${esc(t.pick)}</small>`:''}</div>`).join('')}</div></div>`;
  return h;
 }
 function deckHTML(){
  if(!S.deck)return '';
- return `<details class="panel"><summary>Cartas nesta partida</summary><div class="grid">${ORDER.filter(r=>S.deck[r]).map(r=>`<div><div class="ctile"><img src="${cimg(r)}" alt="${esc(RN(r))}" loading="lazy">${S.deck[r]>1?`<span class="badge">×${S.deck[r]}</span>`:''}</div></div>`).join('')}</div></details>`;
+ return `<details class="panel" id="deckd"><summary>Cartas nesta partida</summary><div class="grid">${ORDER.filter(r=>S.deck[r]).map(r=>`<div><div class="ctile"><img src="${cimg(r)}" alt="${esc(RN(r))}" loading="lazy" data-zoom="${r}">${S.deck[r]>1?`<span class="badge">×${S.deck[r]}</span>`:''}</div></div>`).join('')}</div></details>`;
 }
 function playersPanel(){
- const ph=p=>p.rk?`<img src="${cimg(p.rk)}" alt="${esc(p.role)}">`:`${av(p.id,p.name)}`;
+ const ph=p=>p.rk?`<img src="${cimg(p.rk)}" alt="${esc(p.role)}" data-zoom="${p.rk}">`:`${av(p.id,p.name)}`;
  return `<div class="panel"><h3>Jogadores</h3><div class="people">${S.players.map(p=>`<div class="person ${p.alive?'':'dead'} ${p.win?'win':''}"><div class="ph">${ph(p)}</div>${esc(p.name)}${p.id===myId?' (você)':''}<small>${[p.bot?'bot':'',p.mayor?'Prefeito':'',p.cleaned?'carta limpa':'',!p.alive&&S.phase!=='end'?'morto':'',p.win?'venceu':'',p.orig?'era '+p.orig:''].filter(Boolean).map(esc).join(' · ')}</small></div>`).join('')}</div></div>`+deckHTML();
 }
 const link=()=>location.origin+location.pathname+'?sala='+room;
@@ -276,7 +282,7 @@ function gameView(){
   if(S.phase==='day')h+=chatPanel(me)+dayPanel(me);
  }
  h+=playersPanel();
- if(S.log&&S.log.length)h+=`<details class="panel"><summary>Histórico da partida</summary>${S.log.map(x=>`<p class="mute">${esc(x)}</p>`).join('')}</details>`;
+ if(S.log&&S.log.length)h+=`<details class="panel" id="logd"><summary>Histórico da partida</summary>${S.log.map(x=>`<p class="mute">${esc(x)}</p>`).join('')}</details>`;
  return h;
 }
 function hostPanel(){
@@ -303,6 +309,7 @@ function hostPanel(){
  return h+`</div>`;
 }
 function render(){
+ const openD=[...document.querySelectorAll('#app details[open]')].map(d=>d.id).filter(Boolean),sy=window.scrollY;
  const ae=document.activeElement,fid=ae&&ae.id,fv=ae&&ae.value,fs=ae&&ae.selectionStart;
  const ph=S?S.phase:'lobby';
  document.documentElement.dataset.phase=ph==='day'?'day':'night';
@@ -314,6 +321,8 @@ function render(){
  else if(!S)h+=`<div class="panel"><p>Entrando na sala ${esc(room)}…</p><p class="mute">Na primeira vez do dia o servidor pode levar até 1 minuto para acordar.</p></div>`;
  else h+=(S.phase==='lobby'?lobbyView():gameView())+hostPanel();
  $('#app').innerHTML=h;
+ openD.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});
+ if(Math.abs(window.scrollY-sy)>2)window.scrollTo(0,sy);
  {const cb=document.getElementById('chatbox');if(cb)cb.scrollTop=cb.scrollHeight}
  if(fid){const el=document.getElementById(fid);if(el&&el.tagName==='INPUT'&&el.type==='text'){el.value=fv;el.focus();try{el.setSelectionRange(fs,fs)}catch(e){}}}
 }
@@ -327,7 +336,12 @@ document.addEventListener('submit',async e=>{
  if(id==='codef'){const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return;room=c;history.replaceState(null,'','?sala='+room);connect();render()}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='card'){e.preventDefault();e.target.click()}});
+const zoomOpen=k=>{const z=document.getElementById('zoom');document.getElementById('zoomimg').src=cimg(k);document.getElementById('zoomimg').alt='Carta '+RN(k);z.classList.add('show')};
+const zoomClose=()=>document.getElementById('zoom').classList.remove('show');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomClose()});
 document.addEventListener('click',async e=>{
+ if(e.target.closest('#zoom')){zoomClose();return}
+ const zt=e.target.closest('[data-zoom]');if(zt&&ROLES[zt.dataset.zoom]){zoomOpen(zt.dataset.zoom);return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a!=='again2')ui.confirmReset=false;
  if(a==='card')ui.cardOpen=!ui.cardOpen;
