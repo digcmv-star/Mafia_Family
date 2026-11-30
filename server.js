@@ -45,7 +45,7 @@ function suggest(n) {
   return c;
 }
 function required() { const r = aliveIds(); if (H.jesterPick && H.jesterPick.voters.some(v => H.alive[v])) r.push(H.jesterPick.jid); return r; }
-function mafiaTeam() { return H.order.filter(id => TEAM(H.role[id]) === 'mafia').map(id => ({ id, name: nm(id), role: RN(H.role[id]), alive: !!H.alive[id], pick: H.phase === 'night' && H.acts[id] && H.acts[id].t ? nm(H.acts[id].t) : null })); }
+function mafiaTeam() { return H.order.filter(id => TEAM(H.role[id]) === 'mafia').map(id => ({ id, name: nm(id), role: RN(H.role[id]), rk: H.role[id], alive: !!H.alive[id], pick: H.phase === 'night' && H.acts[id] && H.acts[id].t ? nm(H.acts[id].t) : null })); }
 
 function publicState(online) {
   const ph = H.phase, req = ph === 'night' ? required() : [];
@@ -53,7 +53,7 @@ function publicState(online) {
     lobby: ph === 'lobby' ? H.joinOrder.filter(id => H.names[id]).map(id => ({ id, name: H.names[id], on: online.has(id) || isBot(id), bot: isBot(id) })) : [],
     chat: ph === 'day' ? H.chat : [],
     players: H.order.map(id => { const dead = !H.alive[id], show = ph === 'end' || (dead && !H.cleaned[id]);
-      return { id, name: nm(id), bot: isBot(id), alive: !dead, role: show ? RN(H.role[id]) : null, team: show ? TEAM(H.role[id]) : null, cleaned: dead && !!H.cleaned[id] && ph !== 'end',
+      return { id, name: nm(id), bot: isBot(id), alive: !dead, role: show ? RN(H.role[id]) : null, rk: show ? H.role[id] : null, team: show ? TEAM(H.role[id]) : null, cleaned: dead && !!H.cleaned[id] && ph !== 'end',
         mayor: H.mayor === id, bm: ph === 'day' && H.blackmailed.includes(id), win: ph === 'end' && H.winners.includes(id), orig: ph === 'end' && H.orig[id] !== H.role[id] ? RN(H.orig[id]) : null }; }),
     deck: H.deck, done: req.filter(id => H.acts[id]), need: req.length, votes: ph === 'day' ? H.votes : {}, voteAt: ph === 'day' ? H.voteAt : 0,
     announce: H.announce, log: H.log.slice(-40), winner: H.winner, jester: ph === 'night' && H.jesterPick ? H.jesterPick : null };
@@ -294,6 +294,22 @@ function handle(body) {
     case 'leave': if (H.phase === 'lobby') { delete H.names[pid]; H.joinOrder = H.joinOrder.filter(x => x !== pid); } break;
     case 'act': if (nk && required().includes(pid)) { const tg = typeof body.target === 'string' && H.order.includes(body.target) ? body.target : null; H.acts[pid] = { t: tg, c: body.c === 1 ? 1 : 0 }; } break;
     case 'vote': if (dy && H.alive[pid] && Date.now() >= H.voteAt - 3000) { const v = body.target === 'skip' ? 'skip' : (H.order.includes(body.target) && H.alive[body.target] ? body.target : null); if (v) H.votes[pid] = v; } break;
+    case 'say': {
+      if (!dy || !H.alive[pid] || H.blackmailed.includes(pid)) break;
+      const x = typeof body.x === 'string' ? body.x.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200) : '';
+      if (!x) break;
+      H.chat.push({ id: pid, name: nm(pid), x }); if (H.chat.length > 80) H.chat.splice(0, H.chat.length - 80);
+      const low = x.toLowerCase(), key = H.phase + H.round;
+      const named = aliveIds().filter(id => id !== pid && low.includes(nm(id).toLowerCase()));
+      named.forEach(t => Object.entries(H.mem || {}).forEach(([b, m]) => { if (b !== t && H.alive[b]) m.sus[t] = (m.sus[t] || 0) + 0.6; }));
+      named.filter(isBot).slice(0, 2).forEach((b, i) => { if (H.blackmailed.includes(b)) return;
+        (room.timers = room.timers || []).push(setTimeout(() => { H = room.H; if (H.phase + H.round !== key || !H.alive[b]) return;
+          const acc = nm(pid);
+          H.chat.push({ id: b, name: nm(b), x: pick([`Eu?! Sou inocente, ${acc}!`, `Por que eu, ${acc}? Tá querendo desviar a atenção?`, `Calma, ${acc}… eu tô do lado da cidade.`, `Estranho você me acusar assim, ${acc}…`]) });
+          if (TEAM(H.role[b]) !== 'mafia' || chance(.5)) { const m = H.mem[b]; if (m) m.sus[pid] = (m.sus[pid] || 0) + 0.8; }
+          broadcast(room); }, 1800 + i * 1500 + Math.random() * 1500)); });
+      break;
+    }
     case 'reveal': if (dy && H.alive[pid] && H.role[pid] === 'mayor' && H.mayor !== pid) { H.mayor = pid; const m = `${nm(pid)} se revelou PREFEITO! O voto dele(a) agora vale 3.`; H.announce = H.announce.concat([m]); H.log.push(`Dia ${H.round}: ${m}`); } break;
     default: {
       if (!isHost) return { err: 'host' };
@@ -349,6 +365,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(out));
     });
     return;
+  }
+  const im = url.pathname.match(/^\/img\/(card-[a-z]+\.jpg)$/);
+  if (req.method === 'GET' && im) {
+    const f = path.join(__dirname, 'public', 'img', im[1]);
+    if (fs.existsSync(f)) { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); return fs.createReadStream(f).pipe(res); }
   }
   if (url.pathname === '/health') { res.writeHead(200); return res.end('ok'); }
   res.writeHead(404); res.end('Não encontrado');

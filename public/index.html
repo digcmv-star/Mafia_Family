@@ -7,98 +7,96 @@
 <meta name="theme-color" content="#0a0f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE party game for a family, noir narrator with a wink
-   IDEA the Mafia role cards from their deck, dealt on a night street
-   PICTURE skyline band with moon by night, sun by day; your own card as the hero
-   COLOUR midnight navy ground, moon gold accent, town blue, mafia red, neutral grey; day turns it dusk amber
-   TYPE Bowlby One + Barlow
-   LAYOUT one phone column: header, card, action, players, host panel, rules */
-:root{color-scheme:dark;--bg:#0a0f1f;--bg2:#121a35;--panel:#151e3c;--line:#2b376a;--ink:#eef1fb;--mute:#aab3d0;--acc:#f3d36b;--town:#5b8cff;--maf:#ef4b63;--neu:#a3abbe;--ok:#4fd197}
-html[data-phase=day]{--bg:#25150d;--bg2:#3a2214;--panel:#3b2417;--line:#664129;--ink:#fff4e8;--mute:#e0c2a6;--acc:#ffb547}
+/* VOICE noir party game for the family, like a polished card-game app
+   IDEA the family's own printed Mafia cards laid out on a smoky table
+   PICTURE grids of the real cards: the deck to build, your card to reveal, the dead turned face up
+   COLOUR smoky slate-teal ground, cream card frames, antique gold accent; day turns the smoke amber
+   TYPE Cinzel (gold title, headings) + Barlow
+   LAYOUT one phone column: gold title, phase pill, panels of card grids and players */
+:root{color-scheme:dark;--bg:#1d2a30;--glow1:rgba(120,165,175,.28);--glow2:rgba(80,120,130,.25);--panel:rgba(8,16,20,.58);--line:rgba(236,230,214,.18);--ink:#f3efe6;--mute:#b5c0c4;--acc:#e2bd63;--acc2:#b98a2e;--town:#8fb7ff;--maf:#ff8f9d;--neu:#c9ccd4;--ok:#6fe0a8;--frame:#ece6d6}
+html[data-phase=day]{--bg:#2e2119;--glow1:rgba(230,160,90,.25);--glow2:rgba(170,110,70,.25);--panel:rgba(24,14,8,.55)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);transition:background .6s}
-body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse 70% 45% at 15% 8%,var(--glow1),transparent 70%),radial-gradient(ellipse 60% 50% at 90% 55%,var(--glow2),transparent 70%),radial-gradient(ellipse 80% 40% at 30% 100%,var(--glow1),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background-color .6s}
 button{font:inherit;color:inherit}
-.top{position:relative;height:170px;overflow:hidden;background:linear-gradient(var(--bg2),var(--bg))}
-.top svg{position:absolute;inset:0;width:100%;height:100%}
-.sky-sun{display:none}
-html[data-phase=day] .sky-sun{display:inline}
-html[data-phase=day] .sky-moon{display:none}
-.brand{position:absolute;left:max(16px,5vw);bottom:14px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.brand h1{margin:0;font:clamp(40px,11vw,60px)/1 "Bowlby One",Impact,sans-serif;letter-spacing:-.01em;color:var(--ink);text-shadow:0 3px 0 rgba(0,0,0,.45)}
-.chip{background:var(--acc);color:#1a1205;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap;margin-bottom:8px}
-main{max-width:640px;margin:0 auto;padding:16px max(16px,4vw) 48px;display:grid;gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.panel h2,.panel h3{margin:0 0 8px;font-size:21px;line-height:1.15}
+.top{text-align:center;padding:26px 16px 6px}
+.top h1{margin:0;font:700 clamp(46px,14vw,76px)/1 Cinzel,Georgia,serif;letter-spacing:.06em;background:linear-gradient(180deg,#fbeeb4 10%,#e2bd63 55%,#9c7426 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+.top .sub{font:600 15px Cinzel,Georgia,serif;letter-spacing:.3em;color:var(--mute);margin-top:2px}
+.chip{display:inline-block;margin-top:12px;border:2px solid var(--frame);border-radius:999px;padding:5px 18px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.06em;background:rgba(0,0,0,.35)}
+main{max-width:680px;margin:0 auto;padding:14px max(14px,4vw) 40px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h2,.panel h3{margin:0 0 8px;font:700 20px/1.2 Cinzel,Georgia,serif;letter-spacing:.02em}
 .panel p{margin:6px 0}
 .mute{color:var(--mute)}
 .warn{border-color:var(--acc)}
-.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600}
-.btn:focus-visible,.pick:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn.main{background:var(--acc);border-color:var(--acc);color:#1a1205}
-.btn.red{background:var(--maf);border-color:var(--maf);color:#fff}
-.btn:disabled{opacity:.45;cursor:default}
+.btn{min-height:46px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.35);cursor:pointer;font-weight:700}
+.btn:focus-visible,.pick:focus-visible,.ctile button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.main{background:linear-gradient(180deg,#f4dc8f,var(--acc2));border-color:transparent;color:#1b1408}
+.btn.big{font:700 22px Cinzel,Georgia,serif;padding:12px 34px;border:3px solid var(--frame);background:rgba(10,18,22,.85);color:var(--ink)}
+.btn.red{background:#c23a4f;border-color:#c23a4f;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
-.pick{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left;font-weight:600}
-.pick[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--bg2))}
-.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
-.card{border-radius:18px;overflow:hidden;background:#fbfbfd;color:#14182a;border:3px solid #14182a;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.35)}
-.card .head{padding:10px 16px;font:26px/1 "Bowlby One",Impact,sans-serif;color:#14182a;display:flex;justify-content:space-between;align-items:center}
-.card .body{padding:14px 18px 18px}
-.card h2{margin:0;font-size:28px;line-height:1.05}
-.card .team{font-weight:700;margin:4px 0 10px}
-.card p{margin:0}
-.card .uses{margin-top:10px;font-weight:600}
-.t-cidade .head{background:#9cc3ff}.t-mafia .head{background:#ffa3ae}.t-neutro .head{background:#c9ccd4}
-.back{border-radius:18px;min-height:150px;display:grid;place-items:center;text-align:center;cursor:pointer;border:3px dashed var(--line);background:repeating-linear-gradient(45deg,var(--bg2) 0 12px,var(--panel) 12px 24px);padding:20px;font-weight:700}
+input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);flex:1 1 180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:10px 0}
+.ctile{position:relative;border:3px solid var(--frame);border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.55);transition:filter .2s,transform .2s}
+.ctile img{display:block;width:100%;height:auto}
+.ctile>button.face{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.ctile.off{filter:grayscale(.9) brightness(.45)}
+.ctile.on{border-color:var(--acc);transform:translateY(-2px)}
+.badge{position:absolute;top:5px;right:5px;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--acc);color:#1b1408;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.5);pointer-events:none}
+.minus{position:absolute;top:5px;left:5px;width:30px;height:30px;border-radius:50%;border:2px solid var(--frame);background:rgba(10,18,22,.9);color:#fff;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.cap{font-size:13px;text-align:center;margin-top:4px;color:var(--mute);line-height:1.2}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
+.pick{min-height:104px;border-radius:10px;border:3px solid var(--frame);background:rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.pick .av{width:46px;height:46px;font-size:21px}
+.pick[aria-pressed=true]{border-color:var(--acc);background:rgba(226,189,99,.22);box-shadow:0 0 0 2px var(--acc)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;border:2px solid var(--frame)}
+.mycard{max-width:300px;margin:0 auto;cursor:pointer}
+.mycard .ctile{border-width:4px;border-radius:10px}
+.back{max-width:300px;margin:0 auto;aspect-ratio:360/537;border-radius:12px;border:4px solid var(--frame);display:grid;place-items:center;text-align:center;cursor:pointer;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(226,189,99,.18),transparent 60%),repeating-linear-gradient(45deg,#16242a 0 10px,#1b2c33 10px 20px);box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.back b{display:block;font:700 40px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--acc)}
+.uses{text-align:center;font-weight:700;margin-top:10px;color:var(--acc)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:8px}
+.person{text-align:center;font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.person .ph{position:relative;margin:0 auto 6px;width:100%;aspect-ratio:360/537;border-radius:8px;border:3px solid var(--frame);background:radial-gradient(circle at 50% 45%,rgba(226,189,99,.2),transparent 60%),repeating-linear-gradient(45deg,#16242a 0 8px,#1b2c33 8px 16px);display:grid;place-items:center;overflow:hidden}
+.person .ph .av{width:50px;height:50px;font-size:22px}
+.person .ph img{width:100%;height:100%;object-fit:cover}
+.person.dead .ph{filter:grayscale(1) brightness(.6)}
+.person.dead .ph:after{content:"✝";position:absolute;font-size:34px;color:#fff;text-shadow:0 2px 4px #000}
+.person.dead .ph:has(img):after{content:""}
+.person small{display:block;font-weight:500;color:var(--mute)}
+.person.win .ph{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 .plist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.plist li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.plist li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
 .plist li:last-child{border-bottom:0}
-.plist .nm{flex:1;font-weight:600}
-.dead .nm{text-decoration:line-through;color:var(--mute)}
-.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.plist .nm{flex:1;font-weight:700}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line);white-space:nowrap;font-weight:600}
 .tag.cidade{border-color:var(--town);color:var(--town)}.tag.mafia{border-color:var(--maf);color:var(--maf)}.tag.neutro{color:var(--neu)}
 .tag.win{background:var(--ok);color:#06210f;border-color:var(--ok)}
 .news{border-left:4px solid var(--acc)}
 .news p{margin:6px 0}
-.notes p{background:var(--bg2);border-radius:10px;padding:8px 12px}
+.notes p{background:rgba(0,0,0,.3);border-radius:10px;padding:8px 12px}
 .vote{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.vote .nm{flex:1;font-weight:600}
+.vote .nm{flex:1;font-weight:700}
 .vote small{display:block;color:var(--mute);font-weight:400}
-.cnt{font-weight:700;min-width:2ch;text-align:right}
+.cnt{font-weight:800;min-width:2ch;text-align:right;color:var(--acc)}
 .host{border:2px solid var(--acc)}
 .host h2{color:var(--acc)}
-.roles{display:grid;gap:4px;margin:10px 0}
-.rrow{display:flex;align-items:center;gap:8px}
-.rrow .nm{flex:1}
-.mini{width:40px;min-height:40px;padding:0;border-radius:10px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.on{background:var(--ok)}.off{background:var(--line)}
-details summary{cursor:pointer;font-weight:700}
+.on{background:var(--ok)}.off{background:#55636a}
+.mini{width:40px;min-height:40px;padding:0;border-radius:50%}
+details summary{cursor:pointer;font:700 17px Cinzel,Georgia,serif}
 .rules p{margin:8px 0}
-.deck{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.banner{text-align:center;font:700 clamp(26px,7vw,38px)/1.1 Cinzel,Georgia,serif;color:var(--acc);margin:6px 0 10px}
+.chat{max-height:320px;overflow-y:auto}.say.mine p{color:var(--acc)}
 .say{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.say p{margin:4px 0}
-.banner{text-align:center;font:clamp(26px,7vw,36px)/1.1 "Bowlby One",Impact,sans-serif;color:var(--acc);margin:6px 0 10px}
-@media (prefers-reduced-motion:no-preference){.sky-moon,.sky-sun{animation:glow 6s ease-in-out infinite alternate}@keyframes glow{to{opacity:.75}}}
+.start{display:flex;justify-content:center;margin-top:14px}
 </style>
 </head>
 <body>
-<header class="top">
-<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><radialGradient id="halo"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
-<g class="sky-moon"><circle cx="320" cy="48" r="44" fill="url(#halo)"/><circle cx="320" cy="48" r="22" fill="#f6e7a8"/><circle cx="312" cy="42" r="4" fill="#e3cf86"/><circle cx="327" cy="56" r="3" fill="#e3cf86"/></g>
-<g class="sky-sun"><circle cx="320" cy="70" r="50" fill="#ffcf73" opacity=".35"/><circle cx="320" cy="70" r="26" fill="#ffb547"/></g>
-<g id="stars" fill="#fff" opacity=".7"></g>
-<g id="city2" style="fill:var(--line)"></g>
-<g id="city1" style="fill:var(--bg)"></g>
-<g style="fill:var(--bg)"><path d="M352 170v-62c0-8 5-12 10-14l-4-6h-12l2-6h40l2 6h-12l-4 6c5 2 10 6 10 14v62z"/></g>
-</svg>
-<div class="brand"><h1>MÁFIA</h1><span class="chip" id="chip">Saguão</span></div>
-</header>
+<header class="top"><h1>MÁFIA</h1><div class="sub">EM FAMÍLIA</div><span class="chip" id="chip">Início</span></header>
 <main id="app"><div class="panel"><p>Carregando…</p></div></main>
 <main style="padding-top:0">
 <details class="panel rules"><summary>Como jogar</summary>
@@ -117,12 +115,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
-/* skyline */
-{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;let x=-10,h1='',h2='',st='';
-while(x<410){const w=18+rnd()*30,h=40+rnd()*70;h2+=`<rect x="${x.toFixed(1)}" y="${(170-h-25).toFixed(1)}" width="${w.toFixed(1)}" height="${(h+25).toFixed(1)}"/>`;x+=w+2}
-x=-6;while(x<350){const w=22+rnd()*34,h=28+rnd()*55;h1+=`<rect x="${x.toFixed(1)}" y="${(170-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;x+=w+4}
-for(let i=0;i<26;i++)st+=`<circle cx="${(rnd()*400).toFixed(0)}" cy="${(rnd()*80).toFixed(0)}" r="${(rnd()*1.3+.3).toFixed(1)}"/>`;
-$('#city2').innerHTML=h2;$('#city1').innerHTML=h1;$('#stars').innerHTML=st}
+
 
 const ROLES={
  bodyguard:{n:'Guarda-costas',t:'cidade',d:'Toda noite escolha alguém para escoltar. Se tentarem matar essa pessoa, você mata o assassino, mas morre no lugar dela. Pode usar o colete à prova de balas em você mesmo.'},
@@ -201,8 +194,9 @@ function actionOptions(){
   default:return {kind:'none',q:'Você não tem ação esta noite.'};
  }
 }
+const cimg=k=>`img/card-${k}.jpg`;
 function pickGrid(list){
- return `<div class="picks">${list.map(p=>`<button class="pick" data-act="sel" data-id="${esc(p.id)}" aria-pressed="${ui.sel===p.id}">${av(p.id,p.name)}<span>${esc(p.name)}${p.id===myId?' (você)':''}</span></button>`).join('')}<button class="pick" data-act="sel" data-id="" aria-pressed="${ui.sel===''}">Ninguém</button></div>`;
+ return `<div class="picks">${list.map(p=>`<button class="pick" data-act="sel" data-id="${esc(p.id)}" aria-pressed="${ui.sel===p.id}">${av(p.id,p.name)}<span>${esc(p.name)}${p.id===myId?' (você)':''}</span></button>`).join('')}<button class="pick" data-act="sel" data-id="" aria-pressed="${ui.sel===''}"><span class="av" style="background:#55636a">–</span><span>Ninguém</span></button></div>`;
 }
 function nightPanel(me){
  const isJ=S.jester&&S.jester.jid===myId;
@@ -219,9 +213,12 @@ function nightPanel(me){
  return h+`</div>`;
 }
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-function chatPanel(){
- if(!S.chat||!S.chat.length)return '';
- return `<div class="panel"><h3>Na roda de conversa</h3>${S.chat.map(c=>`<div class="say">${av(c.id,c.name)}<p><b>${esc(c.name)}:</b> ${esc(c.x)}</p></div>`).join('')}</div>`;
+function chatPanel(me){
+ const msgs=S.chat||[],bm=me.bm,can=me.alive&&!bm;
+ let h=`<div class="panel"><h3>Na roda de conversa</h3><div class="chat" id="chatbox">${msgs.length?msgs.map(c=>`<div class="say${c.id===myId?' mine':''}">${av(c.id,c.name)}<p><b>${esc(c.name)}:</b> ${esc(c.x)}</p></div>`).join(''):'<p class="mute">Ninguém falou ainda. Comece a acusação!</p>'}</div>`;
+ if(can)h+=`<form id="chatf" class="row" style="margin-top:10px"><input type="text" id="msg" maxlength="200" autocomplete="off" placeholder="Escreva para todos…"><button class="btn main" type="submit">Enviar</button></form>`;
+ else h+=`<p class="mute">${bm?'Você foi chantageado(a): hoje não pode falar.':'Mortos não falam.'}</p>`;
+ return h+`</div>`;
 }
 function dayPanel(me){
  const mayorBtn=me.alive&&SEC&&SEC.role==='mayor'&&!me.mayor?`<p style="margin-top:12px"><button class="btn red" data-act="reveal">Revelar que sou o Prefeito</button></p>`:'';
@@ -238,14 +235,19 @@ function dayPanel(me){
 }
 function cardHTML(){
  if(!SEC)return '';
- if(!ui.cardOpen)return `<div class="back" data-act="card" role="button" tabindex="0">Toque para ver sua carta<br><span class="mute" style="font-weight:400">Ninguém pode espiar!</span></div>`;
+ if(!ui.cardOpen)return `<div class="back" data-act="card" role="button" tabindex="0"><div><b>MÁFIA</b>Toque para ver sua carta<br><span class="mute" style="font-weight:400">Ninguém pode espiar!</span></div></div>`;
  const r=ROLES[SEC.role]||{},u=SEC.uses||{},us=Object.keys(u).map(k=>`${USE_LABEL[k]||k}: ${u[k]}`).join(' · ');
- let h=`<div class="card t-${r.t}" data-act="card" role="button" tabindex="0"><div class="head"><span>MÁFIA</span><span style="font:600 14px Barlow,sans-serif">tocar para esconder</span></div><div class="body"><h2>${esc(r.n)}</h2><div class="team">${TEAMN[r.t]}</div><p>${esc(r.d)}</p>${us?`<div class="uses">${esc(us)}</div>`:''}</div></div>`;
- if(SEC.team)h+=`<div class="panel"><h3>Sua família (Máfia)</h3><ul class="plist">${SEC.team.map(t=>`<li class="${t.alive?'':'dead'}">${av(t.id,t.name)}<span class="nm">${esc(t.name)}${t.id===myId?' (você)':''}</span><span class="tag mafia">${esc(t.role)}</span>${t.pick?`<span class="tag">alvo: ${esc(t.pick)}</span>`:''}</li>`).join('')}</ul></div>`;
+ let h=`<div class="mycard" data-act="card" role="button" tabindex="0" aria-label="${esc(r.n)}. Toque para esconder"><div class="ctile"><img src="${cimg(SEC.role)}" alt="Carta ${esc(r.n)}"></div>${us?`<div class="uses">${esc(us)}</div>`:''}<p class="cap">${esc(r.n)} · ${TEAMN[r.t]} · tocar para esconder</p></div>`;
+ if(SEC.team)h+=`<div class="panel"><h3>Sua família (Máfia)</h3><div class="people">${SEC.team.map(t=>`<div class="person ${t.alive?'':'dead'}"><div class="ph"><img src="${cimg(t.rk)}" alt=""></div>${esc(t.name)}${t.id===myId?' (você)':''}${t.pick?`<small>alvo: ${esc(t.pick)}</small>`:''}</div>`).join('')}</div></div>`;
  return h;
 }
+function deckHTML(){
+ if(!S.deck)return '';
+ return `<details class="panel"><summary>Cartas nesta partida</summary><div class="grid">${ORDER.filter(r=>S.deck[r]).map(r=>`<div><div class="ctile"><img src="${cimg(r)}" alt="${esc(RN(r))}" loading="lazy">${S.deck[r]>1?`<span class="badge">×${S.deck[r]}</span>`:''}</div></div>`).join('')}</div></details>`;
+}
 function playersPanel(){
- return `<div class="panel"><h3>Jogadores</h3><ul class="plist">${S.players.map(p=>`<li class="${p.alive?'':'dead'}">${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.bot?' <span class="tag">bot</span>':''}</span>${p.mayor?'<span class="tag cidade">Prefeito</span>':''}${p.role?`<span class="tag ${esc(p.team)}">${esc(p.role)}${p.orig?' (era '+esc(p.orig)+')':''}</span>`:''}${p.cleaned?'<span class="tag">carta limpa</span>':''}${p.win?'<span class="tag win">venceu</span>':''}${!p.alive&&S.phase!=='end'?'<span class="tag">morto</span>':''}</li>`).join('')}</ul>${S.deck?`<p class="mute" style="margin-top:10px">Cartas nesta partida:</p><div class="deck">${ORDER.filter(r=>S.deck[r]).map(r=>`<span class="tag ${TEAM(r)}">${esc(RN(r))}${S.deck[r]>1?' ×'+S.deck[r]:''}</span>`).join('')}</div>`:''}</div>`;
+ const ph=p=>p.rk?`<img src="${cimg(p.rk)}" alt="${esc(p.role)}">`:`${av(p.id,p.name)}`;
+ return `<div class="panel"><h3>Jogadores</h3><div class="people">${S.players.map(p=>`<div class="person ${p.alive?'':'dead'} ${p.win?'win':''}"><div class="ph">${ph(p)}</div>${esc(p.name)}${p.id===myId?' (você)':''}<small>${[p.bot?'bot':'',p.mayor?'Prefeito':'',p.cleaned?'carta limpa':'',!p.alive&&S.phase!=='end'?'morto':'',p.win?'venceu':'',p.orig?'era '+p.orig:''].filter(Boolean).map(esc).join(' · ')}</small></div>`).join('')}</div></div>`+deckHTML();
 }
 const link=()=>location.origin+location.pathname+'?sala='+room;
 function homeView(){
@@ -257,7 +259,7 @@ function lobbyView(){
  let h=`<div class="panel"><h2>Sala ${esc(room)}</h2><p class="mute">Mande este link no grupo da família. É só clicar e entrar, sem cadastro.</p><p style="overflow-wrap:anywhere;font-weight:600">${esc(link())}</p><div class="row"><button class="btn main" data-act="share">${ui.copied?'Link copiado!':'Compartilhar link'}</button></div></div>`;
  if(!inLobby)h+=`<form class="panel" id="joinf"><h2>Entre na mesa</h2><p class="mute">Digite o nome que a família vai ver.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Entrar</button></div></form>`;
  else h+=`<div class="panel"><h3>Você está na mesa!</h3><p class="mute">Aguardando o anfitrião começar a partida…</p><button class="btn" data-act="leave">Trocar nome / sair</button></div>`;
- h+=`<div class="panel"><h3>Na mesa (${S.lobby.length})</h3>${S.lobby.length?`<ul class="plist">${S.lobby.map(p=>`<li>${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.id===S.hostId?' · anfitrião':''}${p.bot?' <span class="tag">bot</span>':''}</span><span class="dot ${p.on?'on':'off'}" title="${p.on?'online':'offline'}"></span></li>`).join('')}</ul>`:'<p class="mute">Ninguém ainda.</p>'}</div>`;
+ h+=`<div class="panel"><h3>Na mesa (${S.lobby.length})</h3>${S.lobby.length?`<div class="people">${S.lobby.map(p=>`<div class="person"><div class="ph">${av(p.id,p.name)}</div>${esc(p.name)}${p.id===myId?' (você)':''}<small><span class="dot ${p.on?'on':'off'}" style="display:inline-block;margin-right:4px"></span>${[p.id===S.hostId?'anfitrião':'',p.bot?'bot':''].filter(Boolean).join(' · ')||(p.on?'online':'offline')}</small></div>`).join('')}</div>`:'<p class="mute">Ninguém ainda.</p>'}</div>`;
  return h;
 }
 function gameView(){
@@ -271,7 +273,7 @@ function gameView(){
   if(ns.length)h+=`<div class="panel notes"><h3>Só para você</h3>${ns.map(n=>`<p>${esc(n.x)}</p>`).join('')}</div>`;
   h+=cardHTML();
   if(S.phase==='night'&&SEC)h+=nightPanel(me);
-  if(S.phase==='day')h+=chatPanel()+dayPanel(me);
+  if(S.phase==='day')h+=chatPanel(me)+dayPanel(me);
  }
  h+=playersPanel();
  if(S.log&&S.log.length)h+=`<details class="panel"><summary>Histórico da partida</summary>${S.log.map(x=>`<p class="mute">${esc(x)}</p>`).join('')}</details>`;
@@ -288,8 +290,8 @@ function hostPanel(){
   h+=`<p class="mute">Jogadores: ${n}. Remova quem não vai jogar:</p><ul class="plist">${HI.lobby.map(p=>`<li>${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.bot?' <span class="tag">bot</span>':''}</span><span class="dot ${p.on?'on':'off'}"></span><button class="btn mini" data-act="kick" data-id="${esc(p.id)}" aria-label="Remover">✕</button></li>`).join('')||'<li class="mute">Aguardando a família entrar…</li>'}</ul>`;
   h+=`<h3 style="margin-top:16px">Modo simulação</h3><p class="mute">Complete a mesa com bots para testar sozinho(a) ou em dupla. Eles agem à noite, comentam e votam.</p><div class="row"><button class="btn" data-act="addbot">+1 bot</button>${[6,8,10].map(k=>`<button class="btn" data-act="fillbots" data-n="${k}">Completar até ${k}</button>`).join('')}</div>`;
   h+=`<h3 style="margin-top:16px">Cartas: ${sum} de ${n}</h3><div class="row" style="margin-bottom:6px"><button class="btn ${HI.autoDeck!==false?'main':''}" data-act="auto">Automático (equilibrado)</button><button class="btn ${HI.autoDeck===false?'main':''}" data-act="manual">Escolher eu mesmo</button></div><p class="mute">${HI.autoDeck!==false?'As cartas se ajustam sozinhas conforme a família entra. Mexer em + ou − passa para o modo manual.':'Monte o baralho com + e −.'}</p>`;
-  h+=`<div class="roles">${ORDER.map(r=>`<div class="rrow"><span class="dot" style="background:var(--${TEAM(r)==='cidade'?'town':TEAM(r)==='mafia'?'maf':'neu'})"></span><span class="nm">${RN(r)}</span><button class="btn mini" data-act="cnt" data-r="${r}" data-d="-1" aria-label="Menos">−</button><span class="cnt">${HI.counts[r]||0}</span><button class="btn mini" data-act="cnt" data-r="${r}" data-d="1" aria-label="Mais">+</button></div>`).join('')}</div>`;
-  h+=`<div class="row"><button class="btn main" data-act="start" ${ok?'':'disabled'}>Começar partida</button></div>`;
+  h+=`<p class="mute">Toque numa carta para colocar mais uma. Use − para tirar.</p><div class="grid">${ORDER.map(r=>{const c=HI.counts[r]||0;return `<div><div class="ctile ${c?'on':'off'}"><button class="face" data-act="cnt" data-r="${r}" data-d="1" aria-label="Adicionar ${esc(RN(r))}"><img src="${cimg(r)}" alt="${esc(RN(r))}" loading="lazy"></button>${c?`<span class="badge">${c}</span><button class="minus" data-act="cnt" data-r="${r}" data-d="-1" aria-label="Tirar ${esc(RN(r))}">−</button>`:''}</div><div class="cap">${esc(RN(r))}</div></div>`}).join('')}</div>`;
+  h+=`<div class="start"><button class="btn big" data-act="start" ${ok?'':'disabled'}>Jogar ${n}</button></div>`;
   if(!ok)h+=`<p class="mute">${n<4?'Precisa de pelo menos 4 jogadores.':sum!==n?'O número de cartas precisa ser igual ao de jogadores.':'A Máfia precisa ter pelo menos 1 e menos da metade.'}</p>`;
  }else if(S.phase==='night'){
   h+=`<p>Prontos: <b>${HI.ready}/${HI.need}</b>. Amanhece sozinho quando todos confirmarem.</p>${HI.missing.length?`<p class="mute">Faltam: ${esc(HI.missing.join(', '))}</p>`:''}<button class="btn" data-act="dawn">Amanhecer agora</button>`;
@@ -312,6 +314,7 @@ function render(){
  else if(!S)h+=`<div class="panel"><p>Entrando na sala ${esc(room)}…</p><p class="mute">Na primeira vez do dia o servidor pode levar até 1 minuto para acordar.</p></div>`;
  else h+=(S.phase==='lobby'?lobbyView():gameView())+hostPanel();
  $('#app').innerHTML=h;
+ {const cb=document.getElementById('chatbox');if(cb)cb.scrollTop=cb.scrollHeight}
  if(fid){const el=document.getElementById(fid);if(el&&el.tagName==='INPUT'&&el.type==='text'){el.value=fv;el.focus();try{el.setSelectionRange(fs,fs)}catch(e){}}}
 }
 
@@ -320,6 +323,7 @@ document.addEventListener('submit',async e=>{
  if(id==='createf'||id==='joinf'){const v=($('#nm').value||'').trim().slice(0,18);if(!v)return;ui.name=v;lsSet('mafia.name',v);
   if(id==='createf'){const j=await post('create',{name:v});if(j.room){room=j.room;history.replaceState(null,'','?sala='+room);connect();render()}}
   else post('join',{name:v})}
+ if(id==='chatf'){const el=$('#msg'),x=(el.value||'').trim();if(!x)return;el.value='';post('say',{x});return}
  if(id==='codef'){const c=($('#code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return;room=c;history.replaceState(null,'','?sala='+room);connect();render()}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='card'){e.preventDefault();e.target.click()}});
