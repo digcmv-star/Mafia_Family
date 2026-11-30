@@ -27,7 +27,7 @@ const initUses = r => JSON.parse(JSON.stringify(USES[r] || {}));
 
 /* ---------------- motor do jogo (opera sobre H = sala atual) ---------------- */
 let H = null;
-const fresh = host => ({ host, phase: 'lobby', round: 0, narrator: false, names: {}, joinOrder: [], counts: {}, autoDeck: true, discuss: 180, voteAt: 0,
+const fresh = host => ({ host, phase: 'lobby', round: 0, narrator: false, names: {}, joinOrder: [], counts: {}, autoDeck: true, discuss: 180, voteAt: 0, nightSec: 60, nightEnd: 0,
   order: [], role: {}, orig: {}, alive: {}, uses: {}, notes: {}, mayor: null, cleaned: {}, vigGuilt: [], jesterPick: null, jesterWon: [],
   blackmailed: [], acts: {}, votes: {}, announce: [], log: [], winner: null, winners: [], deck: null, bots: [], mem: {}, chat: [], claims: [] });
 const nm = id => (H && H.names[id]) || 'Alguém';
@@ -55,13 +55,13 @@ function publicState(online) {
     players: H.order.map(id => { const dead = !H.alive[id], show = ph === 'end' || (dead && !H.cleaned[id]);
       return { id, name: nm(id), bot: isBot(id), alive: !dead, role: show ? RN(H.role[id]) : null, rk: show ? H.role[id] : null, team: show ? TEAM(H.role[id]) : null, cleaned: dead && !!H.cleaned[id] && ph !== 'end',
         mayor: H.mayor === id, bm: ph === 'day' && H.blackmailed.includes(id), win: ph === 'end' && H.winners.includes(id), orig: ph === 'end' && H.orig[id] !== H.role[id] ? RN(H.orig[id]) : null }; }),
-    deck: H.deck, done: req.filter(id => H.acts[id]), need: req.length, votes: ph === 'day' ? H.votes : {}, voteAt: ph === 'day' ? H.voteAt : 0,
+    deck: H.deck, done: req.filter(id => H.acts[id]), need: req.length, votes: ph === 'day' ? H.votes : {}, voteAt: ph === 'day' ? H.voteAt : 0, nightEnd: ph === 'night' ? H.nightEnd : 0, discuss: H.discuss,
     announce: H.announce, log: H.log.slice(-40), winner: H.winner, jester: ph === 'night' && H.jesterPick ? H.jesterPick : null };
 }
 function secretOf(id) { return { role: H.role[id], uses: H.uses[id] || {}, notes: H.notes[id] || [], team: TEAM(H.role[id]) === 'mafia' ? mafiaTeam() : null }; }
 function hostInfo(online) {
   const req = H.phase === 'night' ? required() : [], al = H.phase === 'day' ? aliveIds() : [];
-  return { counts: H.counts, narrator: H.narrator, discuss: H.discuss, autoDeck: H.autoDeck, n: H.phase === 'lobby' ? players().length : H.order.length,
+  return { counts: H.counts, narrator: H.narrator, discuss: H.discuss, nightSec: H.nightSec, autoDeck: H.autoDeck, n: H.phase === 'lobby' ? players().length : H.order.length,
     hostJoined: !!H.names[H.host], missing: req.filter(id => !H.acts[id]).map(nm), ready: req.filter(id => H.acts[id]).length, need: req.length,
     voted: al.filter(id => H.votes[id]).length, aliveN: al.length,
     lobby: H.joinOrder.filter(id => H.names[id]).map(id => ({ id, name: H.names[id], on: online.has(id) || isBot(id), bot: isBot(id) })) };
@@ -75,6 +75,7 @@ function startGame() {
     blackmailed: [], acts: {}, votes: {}, winner: null, winners: [], deck: { ...H.counts },
     announce: ['As cartas foram distribuídas. Olhe a sua em segredo… A primeira noite cai sobre a cidade.'], log: ['A partida começou com ' + ids.length + ' jogadores.'] });
   ids.forEach((id, i) => { H.role[id] = bag[i]; H.orig[id] = bag[i]; H.alive[id] = true; H.uses[id] = initUses(bag[i]); });
+  H.nightEnd = H.nightSec ? Date.now() + H.nightSec * 1000 : 0;
   H.mem = {}; ids.filter(isBot).forEach(id => { H.mem[id] = { sus: {}, known: {}, fresh: [] }; }); H.chat = [];
 }
 function promote() {
@@ -160,10 +161,11 @@ function endDay() {
   const ly = arr.length && arr[0][1] > skip && (!arr[1] || arr[0][1] > arr[1][1]) ? arr[0][0] : null;
   H.round++;
   if (ly) { const good = TEAM(H.role[ly]) === 'cidade'; Object.values(H.mem || {}).forEach(m => al.forEach(v => { if (H.votes[v] === ly) m.sus[v] = (m.sus[v] || 0) + (good ? 1.5 : -1.5); })); H.alive[ly] = false; pub.push(`A cidade linchou ${nm(ly)}. Era: ${RN(H.role[ly])}.`);
-    if (H.role[ly] === 'jester') { H.jesterWon.push(ly); const voters = al.filter(id => H.votes[id] === ly && id !== ly); if (voters.length) H.jesterPick = { jid: ly, voters }; pub.push('O Bobo da Corte conseguiu o que queria e VENCEU! Esta noite ele assombra alguém que votou nele.'); } }
+    if (H.role[ly] === 'jester') { H.jesterWon.push(ly); const w = `O Bobo da Corte (${nm(ly)}) VENCEU! Ele queria ser linchado e vocês caíram na dele.`;
+      H.log.push(`Dia ${H.round - 1}: ` + pub.join(' ')); H.phase = 'end'; H.winner = w; H.winners = [ly]; H.announce = pub.concat([w]); H.log.push('Fim: ' + w); H.votes = {}; return; } }
   else pub.push(arr.length || skip ? 'Empate (ou maioria em "ninguém"): ninguém foi linchado hoje.' : 'Ninguém votou. Ninguém foi linchado hoje.');
   H.log.push(`Dia ${H.round - 1}: ` + pub.join(' '));
-  H.phase = 'night'; H.acts = {}; H.votes = {}; H.blackmailed = [];
+  H.phase = 'night'; H.acts = {}; H.votes = {}; H.blackmailed = []; H.nightEnd = H.nightSec ? Date.now() + H.nightSec * 1000 : 0;
   H.announce = pub.concat(['A noite cai sobre a cidade…']);
   promote(); checkWin();
 }
@@ -208,8 +210,9 @@ function botTalk(id) {
   if (r === 'jester' && chance(.5)) return pick(['Fui eu! Eu sou da Máfia! Me linchem!', 'Hmm… talvez eu seja culpado, quem sabe?', 'Votem em mim, eu mereço!']);
   let best = null, bs = 0; others.forEach(x => { const sc = (m.sus[x] || 0) + (m.known[x] === 'bad' ? 5 : 0); if (TEAM(r) === 'mafia' && TEAM(R[x]) === 'mafia') return; if (sc > bs) { bs = sc; best = x; } });
   if (best && chance(.75)) return pick([`Tô muito desconfiado(a) de ${nm(best)}…`, `${nm(best)}, explica esse seu voto aí!`, `Meu voto vai em ${nm(best)}.`]);
-  const t = pick(TEAM(r) === 'mafia' ? non : others);
-  return pick(['Eu sou inocente, juro!', 'Alguém viu alguma coisa estranha ontem?', t ? `${nm(t)} tá quieto(a) demais…` : 'Hmm…', 'Ainda não sei em quem votar.', t ? `Não confio em ${nm(t)}.` : 'Vamos com calma.']);
+  const t = pick(TEAM(r) === 'mafia' ? non : others), said = new Set(H.chat.map(c => c.x));
+  const fresh = l => l.filter(x => !said.has(x));
+  return pick(fresh(['Eu sou inocente, juro!', 'Alguém viu alguma coisa estranha ontem?', t ? `${nm(t)} tá quieto(a) demais…` : 'Hmm…', 'Ainda não sei em quem votar.', t ? `Não confio em ${nm(t)}.` : 'Vamos com calma.', 'Quem morreu essa noite tinha inimigos…', 'Tô de olho em todo mundo aqui.', t ? `${nm(t)}, o que você fez ontem à noite?` : 'Silêncio suspeito…', 'Eu durmo cedo, não vi nada!', 'A Máfia tá entre nós, cuidado.', t ? `Alguém mais acha ${nm(t)} estranho(a)?` : 'Hmm…']).concat([])) || 'Hmm…';
 }
 function botVote(id) {
   const R = H.role, r = R[id], m = H.mem[id], alive = aliveIds(), others = alive.filter(x => x !== id), tally = {};
@@ -233,6 +236,7 @@ function botsOnDay() { H.claims = []; }
 function scheduleBots(room) {
   H = room.H; const key = H.phase + H.round; if (room.botKey === key) return; room.botKey = key;
   (room.timers || []).forEach(clearTimeout); room.timers = [];
+  if (H.phase === 'night' && H.nightEnd) room.timers.push(setTimeout(() => { H = room.H; if (H.phase + H.round !== key) return; resolveNight(); scheduleBots(room); broadcast(room); }, Math.max(0, H.nightEnd - Date.now()) + 500));
   if (!H.bots || !H.bots.length || (H.phase !== 'night' && H.phase !== 'day')) return;
   const live = fn => () => { H = room.H; if (H.phase + H.round !== key) return; fn(); broadcast(room); };
   if (H.phase === 'night') {
@@ -321,14 +325,15 @@ function handle(body) {
       else if (t === 'fillbots' && lob) { const goal = Math.max(4, Math.min(16, Number(body.n) || 7)); while (players().length < goal) addBot(); }
       else if (t === 'auto' && lob) H.autoDeck = true;
       else if (t === 'manual' && lob) H.autoDeck = false;
-      else if (t === 'disc' && lob) H.discuss = [0, 60, 120, 180, 300, 600].includes(body.v) ? body.v : 180;
+      else if (t === 'disc' && lob) H.discuss = [0, 30, 60, 120, 180, 300, 600].includes(body.v) ? body.v : 180;
+      else if (t === 'nsec' && lob) H.nightSec = [0, 30, 60, 90, 120].includes(body.v) ? body.v : 60;
       else if (t === 'start' && lob) { const n = players().length, sum = ORDER.reduce((a, r) => a + (H.counts[r] || 0), 0), maf = ORDER.filter(r => TEAM(r) === 'mafia').reduce((a, r) => a + (H.counts[r] || 0), 0);
         if (n >= 4 && sum === n && maf >= 1 && maf < n / 2) startGame(); else return { err: 'cartas' }; }
       else if (t === 'dawn' && nk) resolveNight();
       else if (t === 'endday' && dy) endDay();
       else if (t === 'more' && dy) H.voteAt = Math.max(H.voteAt, Date.now()) + 60000;
       else if (t === 'open' && dy) H.voteAt = Date.now();
-      else if (t === 'again') { const k = { names: H.names, joinOrder: H.joinOrder, counts: H.counts, narrator: H.narrator, discuss: H.discuss, autoDeck: H.autoDeck, bots: H.bots }; room.H = Object.assign(fresh(H.host), k); }
+      else if (t === 'again') { const k = { names: H.names, joinOrder: H.joinOrder, counts: H.counts, narrator: H.narrator, discuss: H.discuss, nightSec: H.nightSec, autoDeck: H.autoDeck, bots: H.bots }; room.H = Object.assign(fresh(H.host), k); }
       else return { err: 'acao' };
     }
   }

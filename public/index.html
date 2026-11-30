@@ -15,30 +15,47 @@
    COLOUR smoky slate-teal ground, cream card frames, antique gold accent; day turns the smoke amber
    TYPE Cinzel (gold title, headings) + Barlow
    LAYOUT one phone column: gold title, phase pill, panels of card grids and players */
-:root{color-scheme:dark;--bg:#1d2a30;--glow1:rgba(120,165,175,.28);--glow2:rgba(80,120,130,.25);--panel:rgba(8,16,20,.58);--line:rgba(236,230,214,.18);--ink:#f3efe6;--mute:#b5c0c4;--acc:#e2bd63;--acc2:#b98a2e;--town:#8fb7ff;--maf:#ff8f9d;--neu:#c9ccd4;--ok:#6fe0a8;--frame:#ece6d6}
-html[data-phase=day]{--bg:#2e2119;--glow1:rgba(230,160,90,.25);--glow2:rgba(170,110,70,.25);--panel:rgba(24,14,8,.55)}
+:root{color-scheme:dark;--bg:#0c1430;--glow1:rgba(70,110,210,.3);--glow2:rgba(60,80,170,.28);--soft:rgba(0,0,0,.35);--tabbg:#0a1026;--panel:rgba(8,16,20,.58);--line:rgba(236,230,214,.18);--ink:#f3efe6;--mute:#b5c0c4;--acc:#e2bd63;--acc2:#b98a2e;--town:#8fb7ff;--maf:#ff8f9d;--neu:#c9ccd4;--ok:#6fe0a8;--frame:#ece6d6}
+html[data-phase=day]{color-scheme:light;--bg:#f4cf8c;--glow1:rgba(255,255,235,.7);--glow2:rgba(255,170,80,.45);--panel:rgba(255,250,238,.9);--ink:#2a1a0c;--mute:#6a4d35;--line:rgba(80,45,15,.22);--soft:rgba(80,45,15,.08);--frame:#4a2e16;--acc:#a8650f;--acc2:#8a520b;--town:#2457c9;--maf:#b8233a;--neu:#55585f;--ok:#178a52;--tabbg:#fff4de}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
 body{background:radial-gradient(ellipse 70% 45% at 15% 8%,var(--glow1),transparent 70%),radial-gradient(ellipse 60% 50% at 90% 55%,var(--glow2),transparent 70%),radial-gradient(ellipse 80% 40% at 30% 100%,var(--glow1),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background-color .6s}
 button{font:inherit;color:inherit}
 .top{text-align:center;padding:26px 16px 6px}
 .top h1{margin:0;font:700 clamp(46px,14vw,76px)/1 Cinzel,Georgia,serif;letter-spacing:.06em;background:linear-gradient(180deg,#fbeeb4 10%,#e2bd63 55%,#9c7426 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
 .top .sub{font:600 15px Cinzel,Georgia,serif;letter-spacing:.3em;color:var(--mute);margin-top:2px}
-.chip{display:inline-block;margin-top:12px;border:2px solid var(--frame);border-radius:999px;padding:5px 18px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.06em;background:rgba(0,0,0,.35)}
-main{max-width:680px;margin:0 auto;padding:14px max(14px,4vw) 40px;display:grid;gap:14px}
+.chip{display:inline-block;margin-top:12px;border:2px solid var(--frame);border-radius:999px;padding:5px 18px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.06em;background:var(--soft)}
+.app{height:100%;height:100dvh;max-width:700px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.view{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px max(12px,3vw) 18px;display:grid;gap:12px;align-content:start}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:3px solid var(--frame);background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 70%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 80%,#fff 50%,transparent 51%),linear-gradient(180deg,#050a1c,#16245a);color:#eef2ff;transition:background .8s}
+html[data-phase=day] .bar{background:linear-gradient(180deg,#ffe48f,#ffab45);color:#3a1f05}
+.sky{width:56px;height:56px;flex:none}
+.i-sun{display:none}html[data-phase=day] .i-sun{display:inline}html[data-phase=day] .i-moon{display:none}
+.pl{flex:1;min-width:0}
+#phl{display:block;font:700 clamp(22px,6.5vw,30px)/1.05 Cinzel,Georgia,serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phs{display:block;font-size:15px;font-weight:600;opacity:.85}
+.tm{font:700 clamp(26px,8vw,34px)/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm.low{color:#ff6b6b}html[data-phase=day] .tm.low{color:#b3121f}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:2px solid var(--line);background:var(--tabbg);padding-bottom:env(safe-area-inset-bottom)}
+.tab{position:relative;min-height:60px;border:0;background:none;color:var(--mute);font:700 12.5px Barlow,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:6px 2px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.tab .n{position:absolute;top:5px;left:calc(50% + 6px);background:#d23b52;color:#fff;border-radius:999px;font-size:11px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.top{text-align:center;padding:8px 0 4px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .panel h2,.panel h3{margin:0 0 8px;font:700 20px/1.2 Cinzel,Georgia,serif;letter-spacing:.02em}
 .panel p{margin:6px 0}
 .mute{color:var(--mute)}
 .warn{border-color:var(--acc)}
-.btn{min-height:46px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.35);cursor:pointer;font-weight:700}
+.btn{min-height:46px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--soft);cursor:pointer;font-weight:700}
 .btn:focus-visible,.pick:focus-visible,.ctile button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn.main{background:linear-gradient(180deg,#f4dc8f,var(--acc2));border-color:transparent;color:#1b1408}
 .btn.big{font:700 22px Cinzel,Georgia,serif;padding:12px 34px;border:3px solid var(--frame);background:rgba(10,18,22,.85);color:var(--ink)}
 .btn.red{background:#c23a4f;border-color:#c23a4f;color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);flex:1 1 180px}
+input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);flex:1 1 180px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:10px 0}
 .ctile{position:relative;border:3px solid var(--frame);border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.55);transition:filter .2s,transform .2s}
 .ctile img{display:block;width:100%;height:auto}
@@ -49,13 +66,14 @@ input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;bo
 .minus{position:absolute;top:5px;left:5px;width:30px;height:30px;border-radius:50%;border:2px solid var(--frame);background:rgba(10,18,22,.9);color:#fff;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
 .cap{font-size:13px;text-align:center;margin-top:4px;color:var(--mute);line-height:1.2}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
-.pick{min-height:104px;border-radius:10px;border:3px solid var(--frame);background:rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.pick{min-height:104px;border-radius:10px;border:3px solid var(--frame);background:var(--soft);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .pick .av{width:46px;height:46px;font-size:21px}
 .pick[aria-pressed=true]{border-color:var(--acc);background:rgba(226,189,99,.22);box-shadow:0 0 0 2px var(--acc)}
 .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;border:2px solid var(--frame)}
 .mycard{max-width:300px;margin:0 auto;cursor:pointer}
 .mycard .ctile{border-width:4px;border-radius:10px}
 .back{max-width:300px;margin:0 auto;aspect-ratio:360/537;border-radius:12px;border:4px solid var(--frame);display:grid;place-items:center;text-align:center;cursor:pointer;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(226,189,99,.18),transparent 60%),repeating-linear-gradient(45deg,#16242a 0 10px,#1b2c33 10px 20px);box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.big-moon{font:700 22px Cinzel,Georgia,serif}
 .back b{display:block;font:700 40px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--acc)}
 .uses{text-align:center;font-weight:700;margin-top:10px;color:var(--acc)}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:8px}
@@ -72,7 +90,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;bo
 .plist li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
 .plist li:last-child{border-bottom:0}
 .plist .nm{flex:1;font-weight:700}
-.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line);white-space:nowrap;font-weight:600}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;font-weight:600}
 .tag.cidade{border-color:var(--town);color:var(--town)}.tag.mafia{border-color:var(--maf);color:var(--maf)}.tag.neutro{color:var(--neu)}
 .tag.win{background:var(--ok);color:#06210f;border-color:var(--ok)}
 .news{border-left:4px solid var(--acc)}
@@ -90,32 +108,43 @@ input[type=text]{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;bo
 details summary{cursor:pointer;font:700 17px Cinzel,Georgia,serif}
 .rules p{margin:8px 0}
 .banner{text-align:center;font:700 clamp(26px,7vw,38px)/1.1 Cinzel,Georgia,serif;color:var(--acc);margin:6px 0 10px}
-.chat{max-height:320px;overflow-y:auto}.say.mine p{color:var(--acc)}
+.chat{max-height:calc(100dvh - 330px);min-height:160px;overflow-y:auto}.say.mine p{color:var(--acc)}
 .say{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.say p{margin:4px 0}
 .zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;place-items:center;padding:20px;cursor:zoom-out}
 .zoom.show{display:grid}
 .zoom img{max-width:min(92vw,460px);max-height:84vh;width:auto;height:auto;border:5px solid var(--frame);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.8);background:#fff}
 .zoom p{position:absolute;bottom:18px;left:0;right:0;text-align:center;margin:0;color:var(--mute)}
 [data-zoom]{cursor:zoom-in}
+.pick.vt{position:relative;min-height:96px}.pick.vt small{font-weight:500;font-size:12px;color:var(--mute);line-height:1.2}
+.pick:disabled{cursor:default;opacity:.8}
+.vc{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:999px;background:#c23a4f;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 .start{display:flex;justify-content:center;margin-top:14px}
 </style>
 </head>
 <body>
-<header class="top"><h1>MÁFIA</h1><div class="sub">EM FAMÍLIA</div><span class="chip" id="chip">Início</span></header>
+<div class="app">
+<header class="bar" id="bar">
+<svg class="sky" viewBox="0 0 64 64" aria-hidden="true">
+<g class="i-moon"><circle cx="32" cy="32" r="20" fill="#f6e7a8"/><circle cx="42" cy="26" r="17" fill="#0e1840"/><circle cx="24" cy="36" r="2.5" fill="#e0cc84"/><circle cx="30" cy="45" r="1.8" fill="#e0cc84"/></g>
+<g class="i-sun"><g stroke="#c2570c" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"/></g><circle cx="32" cy="32" r="14" fill="#fff1b8" stroke="#c2570c" stroke-width="3"/></g>
+</svg>
+<div class="pl"><b id="phl">MÁFIA</b><small id="phs">em família</small></div>
+<div class="tm" id="ptime" aria-live="polite"></div>
+</header>
+<main id="app" class="view"><div class="panel"><p>Carregando…</p></div></main>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+</div>
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carta ampliada"><img id="zoomimg" alt=""><p>Toque para fechar</p></div>
-<main id="app"><div class="panel"><p>Carregando…</p></div></main>
-<main style="padding-top:0">
-<details class="panel rules"><summary>Como jogar</summary>
-<p><b>1.</b> Quem cria a sala é o <b>anfitrião</b>. Toque em "Compartilhar link" e mande no grupo da família. Cada um abre no celular, digita o nome e pronto: sem cadastro.</p>
-<p><b>2.</b> O anfitrião escolhe o tempo de discussão e as cartas (ou deixa no automático) e começa. Ele pode jogar também ou só narrar.</p>
-<p><b>3.</b> <b>Noite:</b> todos tocam em algo (quem não tem habilidade toca em Dormir), assim ninguém percebe quem tem poder. Quando todos confirmam, amanhece sozinho.</p>
-<p><b>4.</b> <b>Dia:</b> leiam o que aconteceu e discutam (chamada de vídeo ou grupo). Quando o tempo acaba, o botão de votar aparece. O mais votado é linchado; empate não lincha. O voto do Prefeito revelado vale 3.</p>
-<p><b>5.</b> A Cidade vence eliminando a Máfia e o Serial Killer. A Máfia vence quando tiver metade ou mais dos vivos. O Bobo vence se for linchado; o Sobrevivente, se chegar vivo ao fim.</p>
-<p class="mute">Se alguém fechar o app sem querer, é só abrir o link de novo: volta para o mesmo lugar.</p>
-</details>
-</main>
 <script>
 {
+const RULES=`<details class="panel rules" id="rulesd"><summary>Como jogar</summary>
+<p><b>1.</b> Quem cria a sala é o <b>anfitrião</b>. Toque em "Compartilhar link" e mande no grupo da família. Cada um abre no celular, digita o nome e pronto: sem cadastro.</p>
+<p><b>2.</b> O anfitrião escolhe o tempo de discussão e as cartas (ou deixa no automático) e começa. Ele pode jogar também ou só narrar.</p>
+<p><b>3.</b> <b>Noite:</b> todos tocam em algo (quem não tem habilidade toca em Dormir), assim ninguém percebe quem tem poder. Amanhece quando todos confirmam ou quando o tempo da noite acaba.</p>
+<p><b>4.</b> <b>Dia:</b> leiam o que aconteceu e discutam (chamada de vídeo ou grupo). Quando o tempo acaba, o botão de votar aparece. O mais votado é linchado; empate não lincha. O voto do Prefeito revelado vale 3.</p>
+<p><b>5.</b> A Cidade vence eliminando a Máfia e o Serial Killer. A Máfia vence quando tiver metade ou mais dos vivos. Se o Bobo da Corte for linchado, ele vence e o jogo acaba na hora; o Sobrevivente, se chegar vivo ao fim.</p>
+<p class="mute">Se alguém fechar o app sem querer, é só abrir o link de novo: volta para o mesmo lugar.</p>
+</details>`;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -155,7 +184,7 @@ let myId=lsGet('mafia.pid');
 if(!myId||!/^[a-z0-9]{6,24}$/.test(myId)){myId=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join('');lsSet('mafia.pid',myId)}
 let room=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 let S=null,SEC=null,HI=null,off=0,status='',es=null,gone=false;
-const ui={sel:undefined,cardOpen:false,name:lsGet('mafia.name')||'',vote:null,confirmReset:false,sent:null,copied:false};
+const ui={tab:'jogo',seen:0,lastTab:'jogo',sel:undefined,cardOpen:false,name:lsGet('mafia.name')||'',vote:null,confirmReset:false,sent:null,copied:false};
 const now=()=>Date.now()+off;
 
 async function post(t,extra){
@@ -172,7 +201,7 @@ function connect(){
   off=v.serverNow-Date.now();
   const prevKey=S&&(S.phase+S.round);
   S=v.pub;SEC=v.sec;HI=v.host;status='';
-  if(prevKey!==S.phase+S.round){ui.sel=undefined;ui.sent=null;ui.vote=null;ui.cardOpen=false}
+  if(prevKey!==S.phase+S.round){ui.sel=undefined;ui.sent=null;ui.vote=null;ui.cardOpen=false;ui.seen=0;wasOpen=!(S.phase==='day'&&now()<(S.voteAt||0));if(ui.tab!=='painel'||S.phase!=='lobby')ui.tab=(S.phase==='day'&&!wasOpen)?'conversa':'jogo'}
   render()};
  es.onerror=()=>{status='Reconectando…';render()};
 }
@@ -228,14 +257,14 @@ function chatPanel(me){
 }
 function dayPanel(me){
  const mayorBtn=me.alive&&SEC&&SEC.role==='mayor'&&!me.mayor?`<p style="margin-top:12px"><button class="btn red" data-act="reveal">Revelar que sou o Prefeito</button></p>`:'';
- if(now()<(S.voteAt||0))return `<div class="panel"><h3>Hora da discussão</h3><div class="banner" id="timer">${fmt(S.voteAt-now())}</div><p class="mute" style="text-align:center">Conversem, acusem e se defendam. O botão de votar aparece quando o tempo acabar.</p>${S.players.some(p=>p.bm)?`<p style="text-align:center">Não pode falar: ${esc(S.players.filter(p=>p.bm).map(p=>p.name).join(', '))}</p>`:''}${mayorBtn}</div>`;
+ if(now()<(S.voteAt||0))return `<div class="panel"><h3>Hora da discussão</h3><div class="banner" id="timer">${fmt(S.voteAt-now())}</div><p class="mute" style="text-align:center">Conversem, acusem e se defendam. O botão de votar aparece quando o tempo acabar.</p><div class="start"><button class="btn main" data-act="tab" data-t="conversa">Abrir a conversa</button></div>${S.players.some(p=>p.bm)?`<p style="text-align:center">Não pode falar: ${esc(S.players.filter(p=>p.bm).map(p=>p.name).join(', '))}</p>`:''}${mayorBtn}</div>`;
  const alive=S.players.filter(p=>p.alive),tally={},by={};let skip=0;
  Object.entries(S.votes||{}).forEach(([v,t])=>{const p=S.players.find(x=>x.id===v);const w=p&&p.mayor?3:1;if(t==='skip'){skip+=w;(by.skip=by.skip||[]).push(pname(v))}else{tally[t]=(tally[t]||0)+w;(by[t]=by[t]||[]).push(pname(v))}});
  const mine=(S.votes||{})[myId]||ui.vote,can=me.alive;
- const vb=id=>can?`<button class="btn ${mine===id?'main':''}" data-act="vote" data-id="${esc(id)}">${mine===id?'Seu voto':'Votar'}</button>`:'';
- let h=`<div class="panel"><h3>Votação aberta!</h3><p class="mute">O mais votado é linchado. Empate não lincha. ${Object.keys(S.votes||{}).length}/${alive.length} votaram.</p>`;
- h+=alive.map(p=>`<div class="vote">${av(p.id,p.name)}<div class="nm">${esc(p.name)}${p.id===myId?' (você)':''}${p.mayor?' <span class="tag cidade">Prefeito</span>':''}${p.bm?' <span class="tag mafia">Chantageado</span>':''}${by[p.id]?`<small>${esc(by[p.id].join(', '))}</small>`:''}</div><span class="cnt">${tally[p.id]||''}</span>${vb(p.id)}</div>`).join('');
- h+=`<div class="vote"><div class="nm">Ninguém (pular)${by.skip?`<small>${esc(by.skip.join(', '))}</small>`:''}</div><span class="cnt">${skip||''}</span>${vb('skip')}</div>`;
+ let h=`<div class="panel"><h3>Votação aberta!</h3><p class="mute">${can?'Toque em quem você quer linchar. Dá para trocar até o fim.':'Mortos não votam.'} ${Object.keys(S.votes||{}).length}/${alive.length} votaram.</p><div class="picks">`;
+ const tile=(id,label,avh)=>`<button class="pick vt" data-act="vote" data-id="${esc(id)}" aria-pressed="${mine===id}" ${can?'':'disabled'}>${(id==='skip'?skip:tally[id])?`<span class="vc">${id==='skip'?skip:tally[id]}</span>`:''}${avh}<span>${label}</span>${by[id]?`<small>${esc(by[id].join(', '))}</small>`:''}</button>`;
+ h+=alive.filter(p=>p.id!==myId).map(p=>tile(p.id,esc(p.name)+(p.mayor?' · Prefeito':'')+(p.bm?' · chantageado':''),av(p.id,p.name))).join('');
+ h+=tile('skip','Ninguém','<span class="av" style="background:#55636a">–</span>')+`</div>`;
  h+=mayorBtn;if(!can)h+=`<p class="mute">Mortos não votam.</p>`;
  return h+`</div>`;
 }
@@ -257,8 +286,8 @@ function playersPanel(){
 }
 const link=()=>location.origin+location.pathname+'?sala='+room;
 function homeView(){
- return `<form class="panel" id="createf"><h2>Criar uma sala</h2><p class="mute">Você vira o anfitrião e manda o link para a família.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Criar sala</button></div></form>
- <form class="panel" id="codef"><h3>Já tem um código?</h3><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" placeholder="Ex.: KPRM" style="text-transform:uppercase"><button class="btn" type="submit">Entrar</button></div></form>`;
+ return `<div class="top"><h1>MÁFIA</h1><div class="sub">EM FAMÍLIA</div></div><form class="panel" id="createf"><h2>Criar uma sala</h2><p class="mute">Você vira o anfitrião e manda o link para a família.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Criar sala</button></div></form>
+ <form class="panel" id="codef"><h3>Já tem um código?</h3><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" placeholder="Ex.: KPRM" style="text-transform:uppercase"><button class="btn" type="submit">Entrar</button></div></form>`+RULES;
 }
 function lobbyView(){
  const inLobby=S.lobby.some(p=>p.id===myId);
@@ -266,22 +295,43 @@ function lobbyView(){
  if(!inLobby)h+=`<form class="panel" id="joinf"><h2>Entre na mesa</h2><p class="mute">Digite o nome que a família vai ver.</p><div class="row"><input type="text" id="nm" maxlength="18" autocomplete="off" placeholder="Seu nome" value="${esc(ui.name)}"><button class="btn main" type="submit">Entrar</button></div></form>`;
  else h+=`<div class="panel"><h3>Você está na mesa!</h3><p class="mute">Aguardando o anfitrião começar a partida…</p><button class="btn" data-act="leave">Trocar nome / sair</button></div>`;
  h+=`<div class="panel"><h3>Na mesa (${S.lobby.length})</h3>${S.lobby.length?`<div class="people">${S.lobby.map(p=>`<div class="person"><div class="ph">${av(p.id,p.name)}</div>${esc(p.name)}${p.id===myId?' (você)':''}<small><span class="dot ${p.on?'on':'off'}" style="display:inline-block;margin-right:4px"></span>${[p.id===S.hostId?'anfitrião':'',p.bot?'bot':''].filter(Boolean).join(' · ')||(p.on?'online':'offline')}</small></div>`).join('')}</div>`:'<p class="mute">Ninguém ainda.</p>'}</div>`;
+ return h+RULES;
+}
+const ICON={jogo:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/>',conversa:'<path d="M4 5h16v11H9l-5 4z"/>',mesa:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3.5 3.5-5 6-5s5 1.5 6 5M12 20c1-3.5 3.5-5 6-5 1.5 0 3 .6 4 1.8"/>',carta:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>',painel:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+function tabsFor(){
+ if(!S||gone||!room)return [];
+ const t=[['jogo',S.phase==='lobby'?'Sala':'Jogo']];
+ if(S.phase!=='lobby'){t.push(['conversa','Conversa',S.phase==='day'?Math.max(0,(S.chat||[]).length-ui.seen):0]);t.push(['mesa','Jogadores']);if(SEC)t.push(['carta','Minha carta'])}
+ if(HI)t.push(['painel','Anfitrião']);
+ return t;
+}
+function newsHTML(me){
+ if(S.phase==='end')return `<div class="panel news"><div class="banner">${esc(S.winner||'Fim de jogo')}</div>${me?`<p style="text-align:center;font-weight:700">${me.win?'Você venceu!':'Não foi dessa vez.'}</p>`:''}${S.announce&&S.announce.length>1?S.announce.slice(0,-1).map(x=>`<p>${esc(x)}</p>`).join(''):''}<p class="mute" style="text-align:center">Veja as cartas de todos em Jogadores.</p></div>`;
+ if(!S.announce||!S.announce.length)return '';
+ return `<div class="panel news"><h3>${S.phase==='day'?'O que aconteceu à noite':'Enquanto isso, na cidade'}</h3>${S.announce.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+}
+function tabJogo(me){
+ let h=newsHTML(me);
+ if(!me)return h+`<div class="panel"><p>Tem uma partida rolando sem você. Aguarde a próxima rodada.</p></div>`;
+ if(S.phase==='end')return h;
+ const ns=SEC?(SEC.notes||[]).filter(n=>n.r===S.round):[];
+ if(ns.length)h+=`<div class="panel notes"><h3>Só para você</h3>${ns.map(n=>`<p>${esc(n.x)}</p>`).join('')}</div>`;
+ if(S.phase==='night'&&SEC)h+=nightPanel(me);
+ if(S.phase==='day')h+=dayPanel(me);
  return h;
 }
-function gameView(){
- const me=S.players.find(p=>p.id===myId);
- let h='';
- if(S.phase==='end')h+=`<div class="panel news"><div class="banner">${esc(S.winner||'Fim de jogo')}</div>${me?`<p style="text-align:center">${me.win?'Você venceu!':'Não foi dessa vez.'}</p>`:''}</div>`;
- else if(S.announce&&S.announce.length)h+=`<div class="panel news"><h3>${S.phase==='day'?'Amanheceu':'Enquanto isso, na cidade'}</h3>${S.announce.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
- if(!me){h+=`<div class="panel"><p>Tem uma partida rolando sem você. Aguarde a próxima rodada.</p></div>`;return h+playersPanel()}
- if(S.phase!=='end'){
-  const ns=SEC?(SEC.notes||[]).filter(n=>n.r===S.round):[];
-  if(ns.length)h+=`<div class="panel notes"><h3>Só para você</h3>${ns.map(n=>`<p>${esc(n.x)}</p>`).join('')}</div>`;
-  h+=cardHTML();
-  if(S.phase==='night'&&SEC)h+=nightPanel(me);
-  if(S.phase==='day')h+=chatPanel(me)+dayPanel(me);
- }
- h+=playersPanel();
+function tabConversa(me){
+ if(S.phase==='day')return newsHTML(me)+chatPanel(me);
+ return `<div class="panel" style="text-align:center"><p class="big-moon">${S.phase==='end'?'Fim de jogo':'A cidade está dormindo…'}</p><p class="mute">${S.phase==='end'?'A conversa acabou.':'A conversa volta quando amanhecer.'}</p></div>`;
+}
+function tabCarta(){
+ let h=cardHTML();
+ const all=(SEC&&SEC.notes)||[];
+ if(all.length)h+=`<div class="panel notes"><h3>Suas anotações</h3>${all.slice().reverse().map(n=>`<p><b>${n.r?('Rodada '+n.r):''}</b> ${esc(n.x)}</p>`).join('')}</div>`;
+ return h;
+}
+function tabMesa(){
+ let h=playersPanel();
  if(S.log&&S.log.length)h+=`<details class="panel" id="logd"><summary>Histórico da partida</summary>${S.log.map(x=>`<p class="mute">${esc(x)}</p>`).join('')}</details>`;
  return h;
 }
@@ -292,7 +342,8 @@ function hostPanel(){
   const n=HI.n,sum=ORDER.reduce((a,r)=>a+(HI.counts[r]||0),0),maf=ORDER.filter(r=>TEAM(r)==='mafia').reduce((a,r)=>a+(HI.counts[r]||0),0);
   const ok=n>=4&&sum===n&&maf>=1&&maf<n/2;
   h+=`<label class="row" style="margin-bottom:8px"><input type="checkbox" id="narr" data-act="narr" ${HI.narrator?'':'checked'} style="width:22px;height:22px"> Eu também jogo${HI.narrator||HI.hostJoined?'':' (entre na mesa com seu nome acima)'}</label>`;
-  h+=`<p style="margin:4px 0 6px"><b>Tempo de discussão antes de votar</b></p><div class="row" style="margin-bottom:12px">${[[0,'Sem tempo'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min']].map(([v,l])=>`<button class="btn ${HI.discuss===v?'main':''}" data-act="disc" data-v="${v}">${l}</button>`).join('')}</div>`;
+  h+=`<p style="margin:4px 0 6px"><b>Tempo de discussão antes de votar</b></p><div class="row" style="margin-bottom:12px">${[[0,'Sem tempo'],[30,'30 s'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min']].map(([v,l])=>`<button class="btn ${HI.discuss===v?'main':''}" data-act="disc" data-v="${v}">${l}</button>`).join('')}</div>`;
+  h+=`<p style="margin:4px 0 6px"><b>Duração da noite</b></p><div class="row" style="margin-bottom:12px">${[[30,'30 s'],[60,'1 min'],[90,'1 min 30'],[120,'2 min'],[0,'Sem limite']].map(([v,l])=>`<button class="btn ${HI.nightSec===v?'main':''}" data-act="nsec" data-v="${v}">${l}</button>`).join('')}</div>`;
   h+=`<p class="mute">Jogadores: ${n}. Remova quem não vai jogar:</p><ul class="plist">${HI.lobby.map(p=>`<li>${av(p.id,p.name)}<span class="nm">${esc(p.name)}${p.bot?' <span class="tag">bot</span>':''}</span><span class="dot ${p.on?'on':'off'}"></span><button class="btn mini" data-act="kick" data-id="${esc(p.id)}" aria-label="Remover">✕</button></li>`).join('')||'<li class="mute">Aguardando a família entrar…</li>'}</ul>`;
   h+=`<h3 style="margin-top:16px">Modo simulação</h3><p class="mute">Complete a mesa com bots para testar sozinho(a) ou em dupla. Eles agem à noite, comentam e votam.</p><div class="row"><button class="btn" data-act="addbot">+1 bot</button>${[6,8,10].map(k=>`<button class="btn" data-act="fillbots" data-n="${k}">Completar até ${k}</button>`).join('')}</div>`;
   h+=`<h3 style="margin-top:16px">Cartas: ${sum} de ${n}</h3><div class="row" style="margin-bottom:6px"><button class="btn ${HI.autoDeck!==false?'main':''}" data-act="auto">Automático (equilibrado)</button><button class="btn ${HI.autoDeck===false?'main':''}" data-act="manual">Escolher eu mesmo</button></div><p class="mute">${HI.autoDeck!==false?'As cartas se ajustam sozinhas conforme a família entra. Mexer em + ou − passa para o modo manual.':'Monte o baralho com + e −.'}</p>`;
@@ -300,7 +351,7 @@ function hostPanel(){
   h+=`<div class="start"><button class="btn big" data-act="start" ${ok?'':'disabled'}>Jogar ${n}</button></div>`;
   if(!ok)h+=`<p class="mute">${n<4?'Precisa de pelo menos 4 jogadores.':sum!==n?'O número de cartas precisa ser igual ao de jogadores.':'A Máfia precisa ter pelo menos 1 e menos da metade.'}</p>`;
  }else if(S.phase==='night'){
-  h+=`<p>Prontos: <b>${HI.ready}/${HI.need}</b>. Amanhece sozinho quando todos confirmarem.</p>${HI.missing.length?`<p class="mute">Faltam: ${esc(HI.missing.join(', '))}</p>`:''}<button class="btn" data-act="dawn">Amanhecer agora</button>`;
+  h+=`<p>Prontos: <b>${HI.ready}/${HI.need}</b>. Amanhece sozinho quando todos confirmarem${S.nightEnd?' ou quando o tempo acabar':''}.</p>${HI.missing.length?`<p class="mute">Faltam: ${esc(HI.missing.join(', '))}</p>`:''}<button class="btn" data-act="dawn">Amanhecer agora</button>`;
  }else if(S.phase==='day'){
   if(now()<(S.voteAt||0))h+=`<p>Discussão em andamento. A votação abre sozinha quando o tempo acabar.</p><div class="row"><button class="btn" data-act="more">+1 minuto</button><button class="btn main" data-act="open">Abrir votação agora</button></div>`;
   else h+=`<p>Votos: <b>${HI.voted}/${HI.aliveN}</b>. Quando todos tiverem votado:</p><button class="btn main" data-act="endday">Encerrar votação</button>`;
@@ -308,21 +359,48 @@ function hostPanel(){
  if(S.phase!=='lobby'&&S.phase!=='end')h+=`<p style="margin-top:14px"><button class="btn ${ui.confirmReset?'red':''}" data-act="again2">${ui.confirmReset?'Tocar de novo para encerrar a partida':'Encerrar partida e voltar ao saguão'}</button></p>`;
  return h+`</div>`;
 }
+function headerUpdate(){
+ const ph=S?S.phase:null;
+ let l='MÁFIA',sub='em família',t='',low=false;
+ if(gone){sub='sala encerrada'}
+ else if(room&&!S){l='Sala '+room;sub='conectando…'}
+ else if(S){
+  if(ph==='lobby'){l='Sala '+room;sub='aguardando jogadores'}
+  else if(ph==='night'){l='Noite '+S.round;sub='a cidade dorme';if(S.nightEnd){const ms=S.nightEnd-now();t=fmt(ms);low=ms<10000}}
+  else if(ph==='day'){l='Dia '+S.round;if(now()<(S.voteAt||0)){const ms=S.voteAt-now();sub='hora da discussão';t=fmt(ms);low=ms<10000}else sub='votação aberta'}
+  else {l='Fim de jogo';sub=S.winner||''}
+ }
+ $('#phl').textContent=l;$('#phs').textContent=sub;const pt=$('#ptime');pt.textContent=t;pt.classList.toggle('low',low);
+}
 function render(){
- const openD=[...document.querySelectorAll('#app details[open]')].map(d=>d.id).filter(Boolean),sy=window.scrollY;
+ const view=$('#app');
+ const openD=[...view.querySelectorAll('details[open]')].map(d=>d.id).filter(Boolean),sy=view.scrollTop;
  const ae=document.activeElement,fid=ae&&ae.id,fv=ae&&ae.value,fs=ae&&ae.selectionStart;
  const ph=S?S.phase:'lobby';
  document.documentElement.dataset.phase=ph==='day'?'day':'night';
- $('#chip').textContent=!room?'Início':ph==='night'?`Noite ${S.round}`:ph==='day'?`Dia ${S.round}`:ph==='end'?'Fim de jogo':`Sala ${room}`;
+ headerUpdate();
+ if(ui.tab==='conversa'&&S&&S.phase==='day')ui.seen=(S.chat||[]).length;
+ const tabs=tabsFor();
+ if(tabs.length&&!tabs.some(t=>t[0]===ui.tab))ui.tab='jogo';
  let h='';
  if(status)h+=`<div class="panel warn"><p>${esc(status)}</p></div>`;
  if(gone)h+=`<div class="panel warn"><h3>Essa sala não existe mais</h3><p>O servidor pode ter reiniciado. Crie uma sala nova e mande o link de novo.</p><a class="btn main" href="${esc(location.pathname)}" style="display:inline-flex;align-items:center;text-decoration:none">Criar sala nova</a></div>`;
  else if(!room)h+=homeView();
  else if(!S)h+=`<div class="panel"><p>Entrando na sala ${esc(room)}…</p><p class="mute">Na primeira vez do dia o servidor pode levar até 1 minuto para acordar.</p></div>`;
- else h+=(S.phase==='lobby'?lobbyView():gameView())+hostPanel();
- $('#app').innerHTML=h;
+ else{
+  const me=S.players.find(p=>p.id===myId);
+  if(ui.tab==='painel')h+=hostPanel();
+  else if(S.phase==='lobby')h+=lobbyView();
+  else if(ui.tab==='conversa')h+=me?tabConversa(me):tabConversa({alive:false});
+  else if(ui.tab==='mesa')h+=tabMesa();
+  else if(ui.tab==='carta')h+=tabCarta();
+  else h+=tabJogo(me);
+ }
+ view.innerHTML=h;
+ $('#tabs').innerHTML=tabs.map(([id,l,n])=>`<button class="tab" role="tab" data-act="tab" data-t="${id}" aria-selected="${ui.tab===id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('');
+ $('#tabs').style.display=tabs.length?'':'none';
  openD.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});
- if(Math.abs(window.scrollY-sy)>2)window.scrollTo(0,sy);
+ if(ui.lastTab!==ui.tab){view.scrollTop=0;ui.lastTab=ui.tab}else view.scrollTop=sy;
  {const cb=document.getElementById('chatbox');if(cb)cb.scrollTop=cb.scrollHeight}
  if(fid){const el=document.getElementById(fid);if(el&&el.tagName==='INPUT'&&el.type==='text'){el.value=fv;el.focus();try{el.setSelectionRange(fs,fs)}catch(e){}}}
 }
@@ -357,6 +435,8 @@ document.addEventListener('click',async e=>{
  else if(a==='kick')post('kick',{id:b.dataset.id});
  else if(a==='cnt')post('cnt',{r:b.dataset.r,d:Number(b.dataset.d)});
  else if(a==='disc')post('disc',{v:Number(b.dataset.v)});
+ else if(a==='nsec')post('nsec',{v:Number(b.dataset.v)});
+ else if(a==='tab'){ui.tab=b.dataset.t}
  else if(a==='fillbots')post('fillbots',{n:Number(b.dataset.n)});
  else if(a==='again2'){if(!ui.confirmReset){ui.confirmReset=true;render();return}ui.confirmReset=false;post('again')}
  else if(['addbot','auto','manual','start','dawn','endday','more','open','again'].includes(a))post(a);
@@ -364,8 +444,8 @@ document.addEventListener('click',async e=>{
 });
 
 let wasOpen=true;
-setInterval(()=>{if(!S||S.phase!=='day')return;const left=(S.voteAt||0)-now(),t=document.getElementById('timer');
- if(left>0){wasOpen=false;if(t)t.textContent=fmt(left)}else if(!wasOpen){wasOpen=true;render()}},500);
+setInterval(()=>{if(!S)return;headerUpdate();if(S.phase!=='day')return;const left=(S.voteAt||0)-now(),t=document.getElementById('timer');
+ if(left>0){wasOpen=false;if(t)t.textContent=fmt(left)}else if(!wasOpen){wasOpen=true;ui.tab='jogo';render()}},500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&room&&!gone&&(!es||es.readyState===2))connect()});
 if(room)connect();
 render();
